@@ -1,0 +1,26 @@
+{
+  "name": "UnicardioHA — Unidad Cardiovascular e Hipertensión Arterial",
+  "short_name": "UnicardioHA",
+  "description": "Portal de la Unidad Cardiovascular e Hipertensión Arterial",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f6faf8",
+  "theme_color": "#123c37",
+  "icons": [
+    {
+      "src": "/icono.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icono.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

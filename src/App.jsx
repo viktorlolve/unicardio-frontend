@@ -1,0 +1,97 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { useAuth } from './hooks/useAuth.jsx';
+import { CargandoPantalla } from './components/Cargando.jsx';
+import LayoutMedico from './layouts/LayoutMedico.jsx';
+import LayoutPaciente from './layouts/LayoutPaciente.jsx';
+import Login from './pages/Login.jsx';
+import DashboardMedico from './pages/medico/DashboardMedico.jsx';
+import Pacientes from './pages/medico/Pacientes.jsx';
+import PacienteDetalle from './pages/medico/PacienteDetalle.jsx';
+import Agenda from './pages/medico/Agenda.jsx';
+import Laboratorio from './pages/medico/Laboratorio.jsx';
+import ChatMedico from './pages/medico/ChatMedico.jsx';
+import InicioPaciente from './pages/paciente/InicioPaciente.jsx';
+import SolicitarCita from './pages/paciente/SolicitarCita.jsx';
+import MisCitas from './pages/paciente/MisCitas.jsx';
+import MisDocumentos from './pages/paciente/MisDocumentos.jsx';
+import MiTratamiento from './pages/paciente/MiTratamiento.jsx';
+import MisResultados from './pages/paciente/MisResultados.jsx';
+import ChatPaciente from './pages/paciente/ChatPaciente.jsx';
+
+function RutaProtegida({ roles, children }) {
+  const { usuario, cargando } = useAuth();
+
+  if (cargando) return <CargandoPantalla />;
+  if (!usuario) return <Navigate to="/login" replace />;
+  if (roles && !roles.includes(usuario.rol)) {
+    return <Navigate to={usuario.rol === 'paciente' ? '/paciente' : '/medico'} replace />;
+  }
+  return children;
+}
+
+function Inicio() {
+  const { usuario, cargando } = useAuth();
+  if (cargando) return <CargandoPantalla />;
+  if (!usuario) return <Navigate to="/login" replace />;
+  return <Navigate to={usuario.rol === 'paciente' ? '/paciente' : '/medico'} replace />;
+}
+
+function NoEncontrado() {
+  return (
+    <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-cream-50 px-6 text-center">
+      <p className="text-6xl font-extrabold tracking-tight text-brand-800">404</p>
+      <h1 className="text-xl font-extrabold text-ink-900">Página no encontrada</h1>
+      <p className="max-w-sm text-sm text-ink-500">
+        La dirección que intentó abrir no existe o fue movida.
+      </p>
+      <a href="/" className="btn-primary">
+        Volver al inicio
+      </a>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+
+      <Route
+        path="/medico"
+        element={
+          <RutaProtegida roles={['medico', 'staff']}>
+            <LayoutMedico />
+          </RutaProtegida>
+        }
+      >
+        <Route index element={<DashboardMedico />} />
+        <Route path="pacientes" element={<Pacientes />} />
+        <Route path="pacientes/:id" element={<PacienteDetalle />} />
+        <Route path="agenda" element={<Agenda />} />
+        <Route path="laboratorio" element={<Laboratorio />} />
+        <Route path="chat" element={<ChatMedico />} />
+        <Route path="chat/:id" element={<ChatMedico />} />
+      </Route>
+
+      <Route
+        path="/paciente"
+        element={
+          <RutaProtegida roles={['paciente']}>
+            <LayoutPaciente />
+          </RutaProtegida>
+        }
+      >
+        <Route index element={<InicioPaciente />} />
+        <Route path="solicitar-cita" element={<SolicitarCita />} />
+        <Route path="citas" element={<MisCitas />} />
+        <Route path="documentos" element={<MisDocumentos />} />
+        <Route path="tratamiento" element={<MiTratamiento />} />
+        <Route path="resultados" element={<MisResultados />} />
+        <Route path="chat" element={<ChatPaciente />} />
+      </Route>
+
+      <Route path="/" element={<Inicio />} />
+      <Route path="*" element={<NoEncontrado />} />
+    </Routes>
+  );
+}

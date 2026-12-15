@@ -1,0 +1,80 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
+import { api, TOKEN_KEY } from '../services/api.js';
+
+const AuthContext = createContext(null);
+
+export function AuthProvider({ children }) {
+  const [usuario, setUsuario] = useState(null);
+  const [cargando, setCargando] = useState(true);
+
+  useEffect(() => {
+    let cancelado = false;
+    const token = localStorage.getItem(TOKEN_KEY);
+
+    if (!token) {
+      setCargando(false);
+      return () => {
+        cancelado = true;
+      };
+    }
+
+    api('/auth/me')
+      .then((datos) => {
+        if (!cancelado) setUsuario(datos);
+      })
+      .catch(() => {
+        localStorage.removeItem(TOKEN_KEY);
+      })
+      .finally(() => {
+        if (!cancelado) setCargando(false);
+      });
+
+    return () => {
+      cancelado = true;
+    };
+  }, []);
+
+  const login = useCallback(async (email, password) => {
+    const datos = await api('/auth/login', {
+      method: 'POST',
+      body: { email, password },
+      token: null,
+    });
+    localStorage.setItem(TOKEN_KEY, datos.token);
+    setUsuario(datos.usuario);
+    return datos.usuario;
+  }, []);
+
+  const logout = useCallback(() => {
+    localStorage.removeItem(TOKEN_KEY);
+    setUsuario(null);
+  }, []);
+
+  const valor = useMemo(
+    () => ({
+      usuario,
+      cargando,
+      login,
+      logout,
+      esMedico: usuario?.rol === 'medico',
+      esStaff: usuario?.rol === 'staff',
+      esPaciente: usuario?.rol === 'paciente',
+    }),
+    [usuario, cargando, login, logout]
+  );
+
+  return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth() {
+  const contexto = useContext(AuthContext);
+  if (!contexto) throw new Error('useAuth debe usarse dentro de AuthProvider.');
+  return contexto;
+}
