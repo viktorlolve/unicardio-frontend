@@ -41,10 +41,21 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  const login = useCallback(async (email, password) => {
+  const login = useCallback(async (identificador, password) => {
     const datos = await api('/auth/login', {
       method: 'POST',
-      body: { email, password },
+      body: { identificador, password },
+      token: null,
+    });
+    localStorage.setItem(TOKEN_KEY, datos.token);
+    setUsuario(datos.usuario);
+    return datos.usuario;
+  }, []);
+
+  const registrarPaciente = useCallback(async (formulario) => {
+    const datos = await api('/auth/registro-paciente', {
+      method: 'POST',
+      body: formulario,
       token: null,
     });
     localStorage.setItem(TOKEN_KEY, datos.token);
@@ -62,12 +73,13 @@ export function AuthProvider({ children }) {
       usuario,
       cargando,
       login,
+      registrarPaciente,
       logout,
       esMedico: usuario?.rol === 'medico',
       esStaff: usuario?.rol === 'staff',
       esPaciente: usuario?.rol === 'paciente',
     }),
-    [usuario, cargando, login, logout]
+    [usuario, cargando, login, registrarPaciente, logout]
   );
 
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>;

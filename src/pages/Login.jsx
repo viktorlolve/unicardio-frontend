@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowRight,
@@ -7,9 +7,9 @@ import {
   Eye,
   EyeOff,
   FlaskConical,
+  IdCard,
   Loader2,
   LockKeyhole,
-  Mail,
   MessageCircle,
   ShieldCheck,
   Stethoscope,
@@ -59,8 +59,7 @@ const BENEFICIOS = [
 export default function Login() {
   const { usuario, login } = useAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState('');  const [password, setPassword] = useState('');
   const [verPassword, setVerPassword] = useState(false);
   const [cargando, setCargando] = useState(false);
   const [cuentaActiva, setCuentaActiva] = useState(null);
@@ -77,7 +76,7 @@ export default function Login() {
   const ingresar = async (evento) => {
     evento?.preventDefault();
     if (!email.trim() || !password) {
-      setError('Ingrese su correo y contraseña.');
+      setError('Ingrese su correo o cédula y su contraseña.');
       return;
     }
     setCargando(true);
@@ -216,23 +215,23 @@ export default function Login() {
           <form onSubmit={ingresar} className="mt-7 space-y-4">
             <div>
               <label className="label" htmlFor="email">
-                Correo electrónico
+                Correo o cédula
               </label>
               <div className="relative">
-                <Mail
+                <IdCard
                   size={17}
                   className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
                 />
                 <input
                   id="email"
-                  type="email"
-                  autoComplete="email"
+                  type="text"
+                  autoComplete="username"
                   value={email}
                   onChange={(evento) => {
                     setEmail(evento.target.value);
                     if (error) setError('');
                   }}
-                  placeholder="nombre@unicardioha.com"
+                  placeholder="nombre@unicardioha.com o V12345678"
                   className={`input pl-10 ${error ? 'input-error' : ''}`}
                   required
                 />
@@ -296,6 +295,16 @@ export default function Login() {
               )}
             </button>
           </form>
+
+          <p className="mt-3 text-center text-xs text-ink-500">
+            ¿Primera vez en el portal?{' '}
+            <Link
+              to="/registro"
+              className="font-bold text-brand-700 transition hover:text-brand-900"
+            >
+              Cree su cuenta de paciente
+            </Link>
+          </p>
 
           <div className="my-7 flex items-center gap-3">
             <span className="h-px flex-1 bg-slate-200" />

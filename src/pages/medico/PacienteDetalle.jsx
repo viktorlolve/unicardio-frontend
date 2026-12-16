@@ -7,7 +7,9 @@ import {
   CalendarDays,
   CheckCircle2,
   ChevronRight,
+  ClipboardList,
   Download,
+  FileHeart,
   FileText,
   FlaskConical,
   Loader2,
@@ -26,6 +28,9 @@ import Badge from '../../components/Badge.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import Modal from '../../components/Modal.jsx';
 import { Cargando, ErrorEstado } from '../../components/Cargando.jsx';
+import FormularioEstudioDinamico from '../../components/estudios/FormularioEstudioDinamico.jsx';
+import HistorialTimeline from '../../components/estudios/HistorialTimeline.jsx';
+import FichaClinica from '../../components/pacientes/FichaClinica.jsx';
 import FormularioResultados from '../../components/laboratorio/FormularioResultados.jsx';
 import SolicitarExamen from '../../components/laboratorio/SolicitarExamen.jsx';
 import { useAuth } from '../../hooks/useAuth.jsx';
@@ -58,6 +63,11 @@ const TABS = [
   { clave: 'citas', etiqueta: 'Citas' },
 ];
 
+const TABS_MEDICO = [
+  { clave: 'ficha', etiqueta: 'Ficha clínica' },
+  { clave: 'historial', etiqueta: 'Historial' },
+];
+
 const DOC_INICIAL = { nombre_archivo: '', tipo: 'otro', fecha: hoyISO(), url: '' };
 const TRAT_INICIAL = {
   nombre_tratamiento: '',
@@ -73,9 +83,11 @@ export default function PacienteDetalle() {
   const { usuario, esMedico, esStaff } = useAuth();
   const { notificar } = useToast();
   const { datos, cargando, error, recargar, setDatos } = useFetch(`/pacientes/${id}`);
+  const { datos: estadoStorage } = useFetch('/documentos/estado-storage');
 
   const [tab, setTab] = useState('resumen');
   const [modalDoc, setModalDoc] = useState(false);
+  const [archivoDoc, setArchivoDoc] = useState(null);
   const [modalTrat, setModalTrat] = useState(false);
   const [modalExamen, setModalExamen] = useState(false);
   const [examenCargar, setExamenCargar] = useState(null);
@@ -85,13 +97,40 @@ export default function PacienteDetalle() {
   const [docForm, setDocForm] = useState(DOC_INICIAL);
   const [tratForm, setTratForm] = useState(TRAT_INICIAL);
   const [actualizandoShare, setActualizandoShare] = useState(false);
+  const [modalEstudio, setModalEstudio] = useState(false);
+  const [tipoEstudioId, setTipoEstudioId] = useState('');
+  const [estudioEditar, setEstudioEditar] = useState(null);
 
+  const {
+    datos: historial,
+    cargando: cargandoHistorial,
+    error: errorHistorial,
+    recargar: recargarHistorial,
+  } = useFetch(`/pacientes/${id}/historial`, {
+    activo: esMedico && tab === 'historial',
+  });
+  const { datos: tiposEstudio } = useFetch(
+    '/tipos-estudio?incluir_inactivos=true',
+    { activo: esMedico && (modalEstudio || Boolean(estudioEditar)) }
+  );
+
+  const tabs = esMedico ? [TABS[0], ...TABS_MEDICO, ...TABS.slice(1)] : TABS;
+  const estudiosHistorial = historial?.estudios ?? [];
+  const tiposActivos = useMemo(
+    () => (tiposEstudio ?? []).filter((tipo) => tipo.activo !== false),
+    [tiposEstudio]
+  );
+  const tipoSeleccionado =
+    (tiposEstudio ?? []).find((tipo) => tipo.id === tipoEstudioId) ?? null;
+
+  const archivosDisponibles = Boolean(estadoStorage?.archivos);
+  const maxBytesDoc = estadoStorage?.max_bytes ?? 25 * 1024 * 1024;
   const documentos = datos?.documentos ?? [];
   const tratamientos = datos?.tratamientos ?? [];
   const examenes = datos?.examenes ?? [];
   const citas = datos?.citas ?? [];
 
-  const esRegente = esMedico && usuario?.medico?.id === datos?.medico_regente_id;
+  const esTratante = esMedico && usuario?.medico?.id === datos?.medico_tratante_id;
   const compartido = Boolean(datos?.compartir_con_otros_medicos);
 
   const proximaCita =
@@ -122,6 +161,36 @@ export default function PacienteDetalle() {
     tratamientos: tratamientos.length,
     laboratorio: examenes.length,
     citas: citas.length,
+    historial: estudiosHistorial.length,
+  };
+
+  const abrirNuevoEstudio = () => {
+    setEstudioEditar(null);
+    setTipoEstudioId('');
+    setErrorAccion('');
+    setModalEstudio(true);
+  };
+
+  const abrirEdicionEstudio = (estudio) => {
+    setEstudioEditar(estudio);
+    setTipoEstudioId(estudio.tipo_estudio_id);
+    setErrorAccion('');
+    setModalEstudio(true);
+  };
+
+  const cerrarModalEstudio = () => {
+    setModalEstudio(false);
+    setEstudioEditar(null);
+    setTipoEstudioId('');
+    setErrorAccion('');
+  };
+
+  const alGuardarEstudio = () => {
+    const actualizando = Boolean(estudioEditar);
+    cerrarModalEstudio();
+    notificar(actualizando ? 'Estudio actualizado.' : 'Estudio registrado.');
+    recargarHistorial(true);
+    recargar(true);
   };
 
   const alternarHistorial = async () => {
@@ -135,7 +204,7 @@ export default function PacienteDetalle() {
       notificar(
         !compartido
           ? 'Historial compartido con los demás médicos de la unidad.'
-          : 'Historial restringido al médico regente.'
+          : 'Historial restringido al médico tratante.'
       );
     } catch (err) {
       notificar(err.message, 'error');
@@ -146,26 +215,69 @@ export default function PacienteDetalle() {
 
   const subirDocumento = async (evento) => {
     evento.preventDefault();
-    if (!docForm.nombre_archivo.trim()) {
+    if (archivosDisponibles && !archivoDoc) {
+      setErrorAccion('Seleccione el archivo que desea subir.');
+      return;
+    }
+    if (archivosDisponibles && archivoDoc.size > maxBytesDoc) {
+      setErrorAccion(
+        `El archivo supera el límite de ${Math.round(maxBytesDoc / (1024 * 1024))} MB.`
+      );
+      return;
+    }
+    const nombreArchivo = docForm.nombre_archivo.trim() || archivoDoc?.name || '';
+    if (!nombreArchivo) {
       setErrorAccion('Indique el nombre del archivo.');
       return;
     }
     setGuardando(true);
     setErrorAccion('');
     try {
+      let archivoPath;
+      if (archivosDisponibles) {
+        const firma = await api('/documentos/url-carga', {
+          method: 'POST',
+          body: {
+            paciente_id: datos.id,
+            nombre_archivo: archivoDoc.name,
+          },
+        });
+        let respuestaSubida;
+        try {
+          respuestaSubida = await fetch(firma.upload_url, {
+            method: 'PUT',
+            headers: { 'Content-Type': archivoDoc.type || 'application/octet-stream' },
+            body: archivoDoc,
+          });
+        } catch {
+          throw new Error(
+            'No se pudo subir el archivo. Verifique su conexión e intente nuevamente.'
+          );
+        }
+        if (!respuestaSubida.ok) {
+          throw new Error('No se pudo subir el archivo al almacenamiento. Intente nuevamente.');
+        }
+        archivoPath = firma.archivo_path;
+      }
       await api('/documentos', {
         method: 'POST',
         body: {
           paciente_id: datos.id,
           tipo: docForm.tipo,
-          nombre_archivo: docForm.nombre_archivo,
+          nombre_archivo: nombreArchivo,
           fecha: new Date(`${docForm.fecha}T12:00:00Z`).toISOString(),
-          url: docForm.url || undefined,
+          archivo_path: archivoPath,
+          url: archivosDisponibles ? undefined : docForm.url || undefined,
         },
       });
-      notificar('Documento registrado en el expediente.');
+      notificar(
+        archivosDisponibles
+          ? 'Documento subido al expediente.'
+          : 'Documento registrado en el expediente.'
+      );
       setModalDoc(false);
       setDocForm(DOC_INICIAL);
+      setArchivoDoc(null);
       recargar(true);
     } catch (err) {
       setErrorAccion(err.message);
@@ -294,7 +406,7 @@ export default function PacienteDetalle() {
                 </span>
                 <span className="flex items-center gap-2 truncate text-brand-100/70">
                   <UserRound size={14} className="shrink-0 text-brand-300" />
-                  {datos?.medico_regente?.nombre || 'Sin médico regente'}
+                  {datos?.medico_tratante?.nombre || 'Sin médico tratante'}
                 </span>
               </div>
             </div>
@@ -309,7 +421,7 @@ export default function PacienteDetalle() {
                   Mensaje
                 </Link>
               )}
-              {esRegente && (
+              {esTratante && (
                 <div className="flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-3 py-2">
                   <Share2 size={14} className="text-brand-200" />
                   <span className="text-[11px] font-bold text-brand-100/80">
@@ -340,7 +452,7 @@ export default function PacienteDetalle() {
       </section>
 
       <div className="flex gap-1 overflow-x-auto rounded-2xl border border-slate-200/80 bg-white p-1">
-        {TABS.map((item) => {
+        {tabs.map((item) => {
           const activo = tab === item.clave;
           const conteo = conteos[item.clave];
           return (
@@ -577,6 +689,53 @@ export default function PacienteDetalle() {
             </section>
           </div>
         </div>
+      )}
+
+      {tab === 'ficha' && esMedico && (
+        <section className="space-y-4">
+          <FichaClinica pacienteId={id} />
+        </section>
+      )}
+
+      {tab === 'historial' && esMedico && (
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-extrabold text-ink-900">Historial de estudios</h2>
+              <p className="mt-0.5 text-xs text-ink-400">
+                {estudiosHistorial.length} registro(s) · consultas, laboratorio e imagen
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={abrirNuevoEstudio}
+              className="btn-primary btn-sm"
+            >
+              <Plus size={14} />
+              Nuevo estudio
+            </button>
+          </div>
+
+          {cargandoHistorial && !historial ? (
+            <div className="card p-5">
+              <Cargando filas={3} />
+            </div>
+          ) : errorHistorial ? (
+            <ErrorEstado error={errorHistorial} onReintentar={recargarHistorial} />
+          ) : (
+            <HistorialTimeline
+              estudios={estudiosHistorial}
+              editable
+              onEditar={abrirEdicionEstudio}
+            />
+          )}
+
+          <p className="rounded-xl bg-cream-100 px-4 py-3 text-[11px] leading-relaxed text-ink-500">
+            <ClipboardList size={13} className="mr-1 inline -mt-0.5" />
+            El historial reúne consultas, laboratorio e imagen. Use «Nuevo estudio» para
+            registrar una consulta o cargar resultados con el formato definido en el catálogo.
+          </p>
+        </section>
       )}
 
       {tab === 'documentos' && (
@@ -954,11 +1113,49 @@ export default function PacienteDetalle() {
           if (guardando) return;
           setModalDoc(false);
           setDocForm(DOC_INICIAL);
+          setArchivoDoc(null);
         }}
-        titulo="Subir documento"
-        descripcion={`Registrar un archivo en el expediente de ${datos?.nombre}.`}
+        titulo={archivosDisponibles ? 'Subir documento' : 'Registrar documento'}
+        descripcion={`${
+          archivosDisponibles ? 'Subir un archivo' : 'Registrar un documento'
+        } en el expediente de ${datos?.nombre}.`}
       >
         <form onSubmit={subirDocumento} className="space-y-4">
+          {archivosDisponibles && (
+            <div>
+              <label className="label" htmlFor="doc-archivo">
+                Archivo
+              </label>
+              <input
+                id="doc-archivo"
+                type="file"
+                className="input"
+                onChange={(evento) => {
+                  const seleccionado = evento.target.files?.[0] ?? null;
+                  setArchivoDoc(seleccionado);
+                  if (seleccionado) {
+                    setDocForm((previo) => ({
+                      ...previo,
+                      nombre_archivo: seleccionado.name,
+                    }));
+                  }
+                }}
+                required={!archivoDoc}
+              />
+              <p className="mt-1.5 text-[11px] leading-relaxed text-ink-400">
+                Se guarda de forma privada y se descarga con un enlace firmado temporal.
+                Tamaño máximo: {Math.round(maxBytesDoc / (1024 * 1024))} MB.
+                {archivoDoc && (
+                  <span className="mt-1 block font-semibold text-ink-500">
+                    {archivoDoc.name} ·{' '}
+                    {archivoDoc.size >= 1024 * 1024
+                      ? `${(archivoDoc.size / (1024 * 1024)).toFixed(1)} MB`
+                      : `${Math.max(1, Math.round(archivoDoc.size / 1024))} KB`}
+                  </span>
+                )}
+              </p>
+            </div>
+          )}
           <div>
             <label className="label" htmlFor="doc-nombre">
               Nombre del archivo
@@ -1009,25 +1206,27 @@ export default function PacienteDetalle() {
               />
             </div>
           </div>
-          <div>
-            <label className="label" htmlFor="doc-url">
-              Enlace del archivo (opcional)
-            </label>
-            <input
-              id="doc-url"
-              type="url"
-              className="input"
-              value={docForm.url}
-              onChange={(evento) =>
-                setDocForm((previo) => ({ ...previo, url: evento.target.value }))
-              }
-              placeholder="https://… (Supabase Storage en producción)"
-            />
-            <p className="mt-1.5 text-[11px] leading-relaxed text-ink-400">
-              En esta demo no se sube el archivo físico; se registra el documento en el
-              expediente. La carga real se conecta con Supabase Storage en la Fase 1.
-            </p>
-          </div>
+          {!archivosDisponibles && (
+            <div>
+              <label className="label" htmlFor="doc-url">
+                Enlace del archivo (opcional)
+              </label>
+              <input
+                id="doc-url"
+                type="url"
+                className="input"
+                value={docForm.url}
+                onChange={(evento) =>
+                  setDocForm((previo) => ({ ...previo, url: evento.target.value }))
+                }
+                placeholder="https://…"
+              />
+              <p className="mt-1.5 text-[11px] leading-relaxed text-ink-400">
+                El almacenamiento de archivos no está configurado en este entorno. Se
+                registrará el documento en el expediente con un enlace externo opcional.
+              </p>
+            </div>
+          )}
 
           {errorAccion && (
             <p className="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-700">
@@ -1038,7 +1237,11 @@ export default function PacienteDetalle() {
           <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
             <button
               type="button"
-              onClick={() => setModalDoc(false)}
+              onClick={() => {
+                setModalDoc(false);
+                setDocForm(DOC_INICIAL);
+                setArchivoDoc(null);
+              }}
               className="btn-secondary"
               disabled={guardando}
             >
@@ -1046,7 +1249,13 @@ export default function PacienteDetalle() {
             </button>
             <button type="submit" className="btn-primary" disabled={guardando}>
               {guardando ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
-              {guardando ? 'Guardando…' : 'Registrar documento'}
+              {guardando
+                ? archivosDisponibles
+                  ? 'Subiendo…'
+                  : 'Guardando…'
+                : archivosDisponibles
+                  ? 'Subir documento'
+                  : 'Registrar documento'}
             </button>
           </div>
         </form>
@@ -1257,6 +1466,77 @@ export default function PacienteDetalle() {
             {guardando ? 'Finalizando…' : 'Sí, finalizar'}
           </button>
         </div>
+      </Modal>
+
+      <Modal
+        abierto={modalEstudio}
+        onCerrar={cerrarModalEstudio}
+        titulo={estudioEditar ? 'Editar estudio' : 'Nuevo estudio'}
+        descripcion={
+          estudioEditar
+            ? `${
+                estudioEditar.tipo?.nombre ??
+                estudioEditar.examen?.nombre ??
+                'Estudio'
+              } · ${datos?.nombre}`
+            : `Registre una consulta, estudio de laboratorio o imagen para ${datos?.nombre}.`
+        }
+        ancho="max-w-2xl"
+      >
+        {estudioEditar ? (
+          tipoSeleccionado ? (
+            <FormularioEstudioDinamico
+              tipo={tipoSeleccionado}
+              pacienteId={datos?.id}
+              estudio={estudioEditar}
+              onGuardado={alGuardarEstudio}
+              onCancelar={cerrarModalEstudio}
+            />
+          ) : (
+            <Cargando filas={4} />
+          )
+        ) : (
+          <div className="space-y-4">
+            <div>
+              <label className="label" htmlFor="estudio-tipo">
+                Tipo de estudio
+              </label>
+              <select
+                id="estudio-tipo"
+                className="input"
+                value={tipoEstudioId}
+                onChange={(evento) => setTipoEstudioId(evento.target.value)}
+              >
+                <option value="">Seleccione el tipo de estudio…</option>
+                {tiposActivos.map((tipo) => (
+                  <option key={tipo.id} value={tipo.id}>
+                    {tipo.nombre}
+                  </option>
+                ))}
+              </select>
+              {tiposEstudio && tiposActivos.length === 0 && (
+                <p className="mt-1.5 text-[11px] text-ink-400">
+                  No hay tipos activos. Cree uno desde el catálogo de estudios.
+                </p>
+              )}
+            </div>
+
+            {tipoSeleccionado ? (
+              <FormularioEstudioDinamico
+                key={tipoSeleccionado.id}
+                tipo={tipoSeleccionado}
+                pacienteId={datos?.id}
+                onGuardado={alGuardarEstudio}
+                onCancelar={cerrarModalEstudio}
+              />
+            ) : (
+              <p className="rounded-xl bg-cream-100 px-4 py-3 text-sm text-ink-500">
+                Seleccione un tipo para cargar el formulario con sus campos. Los tipos de
+                consulta nacen ocultos al paciente; laboratorio e imagen suelen ser visibles.
+              </p>
+            )}
+          </div>
+        )}
       </Modal>
 
     </div>

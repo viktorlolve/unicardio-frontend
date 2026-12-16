@@ -388,7 +388,7 @@ export default function DashboardMedico() {
               <tr>
                 <th>Paciente</th>
                 <th>Edad</th>
-                <th>Médico regente</th>
+                <th>Médico tratante</th>
                 <th>Tratamiento</th>
                 <th>Próxima cita</th>
                 <th aria-label="Abrir" />
@@ -417,7 +417,7 @@ export default function DashboardMedico() {
                     {paciente.edad ?? '—'}
                   </td>
                   <td className="text-sm text-ink-500">
-                    {paciente.medico_regente?.nombre ?? '—'}
+                    {paciente.medico_tratante?.nombre ?? '—'}
                   </td>
                   <td>
                     {paciente.tratamiento_activo ? (

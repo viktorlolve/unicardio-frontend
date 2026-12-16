@@ -17,14 +17,14 @@ import { useFetch } from '../hooks/useFetch.js';
 const NAV = [
   { to: '/paciente', etiqueta: 'Inicio', icono: Home, exacto: true },
   { to: '/paciente/citas', etiqueta: 'Mis citas', icono: CalendarDays },
-  { to: '/paciente/resultados', etiqueta: 'Resultados', icono: FlaskConical },
+  { to: '/paciente/estudios', etiqueta: 'Estudios', icono: FlaskConical },
   { to: '/paciente/documentos', etiqueta: 'Documentos', icono: FileText },
   { to: '/paciente/tratamiento', etiqueta: 'Tratamiento', icono: Pill },
   { to: '/paciente/chat', etiqueta: 'Mensajes', icono: MessageCircle },
 ];
 
 const NAV_MOVIL = NAV.filter((item) =>
-  ['/paciente', '/paciente/citas', '/paciente/resultados', '/paciente/documentos', '/paciente/chat'].includes(item.to)
+  ['/paciente', '/paciente/citas', '/paciente/estudios', '/paciente/documentos', '/paciente/chat'].includes(item.to)
 );
 
 export default function LayoutPaciente() {

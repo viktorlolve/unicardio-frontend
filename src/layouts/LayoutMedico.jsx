@@ -5,6 +5,7 @@ import {
   CalendarDays,
   ChevronRight,
   FlaskConical,
+  Layers,
   LayoutDashboard,
   LogOut,
   MapPin,
@@ -24,6 +25,7 @@ const NAV = [
   { to: '/medico/pacientes', etiqueta: 'Pacientes', icono: Users, roles: ['medico', 'staff'] },
   { to: '/medico/agenda', etiqueta: 'Agenda', icono: CalendarDays, roles: ['medico', 'staff'] },
   { to: '/medico/laboratorio', etiqueta: 'Laboratorio', icono: FlaskConical, roles: ['medico', 'staff'] },
+  { to: '/medico/tipos-estudio', etiqueta: 'Tipos de estudio', icono: Layers, roles: ['medico', 'staff'] },
   { to: '/medico/chat', etiqueta: 'Mensajes', icono: MessageCircle, roles: ['medico'] },
 ];
 
@@ -32,6 +34,7 @@ const TITULOS = [
   { prefijo: '/medico/pacientes', titulo: 'Pacientes', sub: 'Cartera de la unidad' },
   { prefijo: '/medico/agenda', titulo: 'Agenda', sub: 'Citas y confirmaciones' },
   { prefijo: '/medico/laboratorio', titulo: 'Laboratorio clínico', sub: 'Exámenes y resultados' },
+  { prefijo: '/medico/tipos-estudio', titulo: 'Tipos de estudio', sub: 'Catálogo del motor clínico' },
   { prefijo: '/medico/chat', titulo: 'Mensajes', sub: 'Comunicación con pacientes' },
   { prefijo: '/medico', titulo: 'Resumen', sub: 'Vista general de la unidad' },
 ];

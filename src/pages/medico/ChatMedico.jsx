@@ -94,7 +94,7 @@ export default function ChatMedico() {
             )}
           </h1>
           <p className="mt-1 text-sm text-ink-500">
-            Consultas no urgentes entre cada paciente y su médico regente. Los mensajes se
+            Consultas no urgentes entre cada paciente y su médico tratante. Los mensajes se
             actualizan automáticamente.
           </p>
         </div>

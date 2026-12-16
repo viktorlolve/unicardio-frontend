@@ -26,9 +26,10 @@ import { hoyISO } from '../../utils/formato.js';
 const FORMULARIO_INICIAL = {
   nombre: '',
   email: '',
+  cedula: '',
   telefono_contacto: '',
   fecha_nacimiento: '',
-  medico_regente_id: '',
+  medico_tratante_id: '',
   compartir_con_otros_medicos: false,
 };
 
@@ -51,12 +52,12 @@ export default function Pacientes() {
   const listaMedicos = medicos ?? [];
 
   useEffect(() => {
-    if (!modalAbierto || formulario.medico_regente_id) return;
+    if (!modalAbierto || formulario.medico_tratante_id) return;
     const porDefecto = esMedico ? usuario?.medico?.id : listaMedicos[0]?.id;
     if (porDefecto) {
-      setFormulario((previo) => ({ ...previo, medico_regente_id: porDefecto }));
+      setFormulario((previo) => ({ ...previo, medico_tratante_id: porDefecto }));
     }
-  }, [modalAbierto, formulario.medico_regente_id, esMedico, usuario, listaMedicos]);
+  }, [modalAbierto, formulario.medico_tratante_id, esMedico, usuario, listaMedicos]);
 
   const filtrados = useMemo(() => {
     const texto = busqueda.trim().toLowerCase();
@@ -66,6 +67,7 @@ export default function Pacientes() {
         return (
           paciente.nombre.toLowerCase().includes(texto) ||
           (paciente.email || '').toLowerCase().includes(texto) ||
+          (paciente.cedula || '').toLowerCase().includes(texto) ||
           (paciente.telefono_contacto || '').includes(texto)
         );
       })
@@ -82,7 +84,7 @@ export default function Pacientes() {
   const abrirModal = () => {
     setFormulario({
       ...FORMULARIO_INICIAL,
-      medico_regente_id: esMedico ? usuario?.medico?.id ?? '' : listaMedicos[0]?.id ?? '',
+      medico_tratante_id: esMedico ? usuario?.medico?.id ?? '' : listaMedicos[0]?.id ?? '',
     });
     setErrorFormulario('');
     setCreado(null);
@@ -111,10 +113,6 @@ export default function Pacientes() {
       setErrorFormulario('El nombre y el correo son obligatorios.');
       return;
     }
-    if (!formulario.medico_regente_id) {
-      setErrorFormulario('Seleccione el médico regente.');
-      return;
-    }
 
     setCreando(true);
     setErrorFormulario('');
@@ -123,6 +121,8 @@ export default function Pacientes() {
         method: 'POST',
         body: {
           ...formulario,
+          cedula: formulario.cedula.trim() || undefined,
+          medico_tratante_id: formulario.medico_tratante_id || undefined,
           fecha_nacimiento: formulario.fecha_nacimiento || undefined,
           telefono_contacto: formulario.telefono_contacto || undefined,
         },
@@ -180,7 +180,7 @@ export default function Pacientes() {
               type="search"
               value={busqueda}
               onChange={(evento) => setBusqueda(evento.target.value)}
-              placeholder="Buscar por nombre, correo o teléfono…"
+              placeholder="Buscar por nombre, cédula, correo o teléfono…"
               className="input pl-10"
               aria-label="Buscar pacientes"
             />
@@ -227,7 +227,7 @@ export default function Pacientes() {
                   <th>Paciente</th>
                   <th>Edad</th>
                   <th>Contacto</th>
-                  <th>Médico regente</th>
+                  <th>Médico tratante</th>
                   <th>Tratamiento</th>
                   <th>Historial</th>
                   <th aria-label="Abrir" />
@@ -259,7 +259,7 @@ export default function Pacientes() {
                       {paciente.telefono_contacto || '—'}
                     </td>
                     <td className="text-sm text-ink-500">
-                      {paciente.medico_regente?.nombre ?? '—'}
+                      {paciente.medico_tratante?.nombre ?? '—'}
                     </td>
                     <td>
                       {paciente.tratamiento_activo ? (
@@ -461,6 +461,21 @@ export default function Pacientes() {
                 />
               </div>
               <div>
+                <label className="label" htmlFor="nuevo-cedula">
+                  Cédula
+                </label>
+                <input
+                  id="nuevo-cedula"
+                  className="input"
+                  value={formulario.cedula}
+                  onChange={(evento) => cambiarCampo('cedula', evento.target.value)}
+                  placeholder="V12345678"
+                />
+                <p className="mt-1 text-[11px] text-ink-400">
+                  El paciente podrá iniciar sesión con esta cédula.
+                </p>
+              </div>
+              <div>
                 <label className="label" htmlFor="nuevo-telefono">
                   Teléfono
                 </label>
@@ -487,18 +502,17 @@ export default function Pacientes() {
                 />
               </div>
               <div>
-                <label className="label" htmlFor="nuevo-regente">
-                  Médico regente
+                <label className="label" htmlFor="nuevo-tratante">
+                  Médico tratante (opcional)
                 </label>
                 <select
-                  id="nuevo-regente"
+                  id="nuevo-tratante"
                   className="input"
-                  value={formulario.medico_regente_id}
-                  onChange={(evento) => cambiarCampo('medico_regente_id', evento.target.value)}
+                  value={formulario.medico_tratante_id}
+                  onChange={(evento) => cambiarCampo('medico_tratante_id', evento.target.value)}
                   disabled={esMedico}
-                  required
                 >
-                  <option value="">Seleccione…</option>
+                  <option value="">Sin asignar (se define en la consulta)</option>
                   {listaMedicos.map((medico) => (
                     <option key={medico.id} value={medico.id}>
                       {medico.nombre} — {medico.especialidad}
@@ -522,7 +536,7 @@ export default function Pacientes() {
                   Compartir historial con otros médicos
                 </span>
                 <span className="mt-0.5 block text-xs leading-snug text-ink-500">
-                  Si está desactivado, solo el médico regente podrá ver el expediente
+                  Si está desactivado, solo el médico tratante podrá ver el expediente
                   completo.
                 </span>
               </span>

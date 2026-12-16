@@ -154,7 +154,7 @@ export default function MisDocumentos() {
                             </a>
                           ) : (
                             <span className="text-[10px] font-medium text-ink-400">
-                              Archivo no adjunto en la demo
+                              Sin archivo adjunto
                             </span>
                           )}
                         </div>
@@ -171,8 +171,8 @@ export default function MisDocumentos() {
       <div className="flex items-start gap-2.5 rounded-xl bg-cream-100 px-4 py-3 text-[11px] leading-relaxed text-ink-500">
         <ShieldCheck size={15} className="mt-0.5 shrink-0 text-brand-600" />
         <p>
-          Tus documentos clínicos son privados. En producción se almacenan de forma cifrada y
-          se entregan mediante enlaces firmados de corta duración; solo tú y tu médico tratante
+          Tus documentos clínicos son privados. Se almacenan en un espacio privado y se
+          entregan mediante enlaces firmados de corta duración; solo tú y tu médico tratante
           tienen acceso.
         </p>
       </div>
