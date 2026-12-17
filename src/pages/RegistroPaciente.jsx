@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import {
-  AlertCircle,
   ArrowLeft,
   ArrowRight,
   Eye,
@@ -88,13 +87,13 @@ export default function RegistroPaciente() {
   };
 
   return (
-    <div className="flex min-h-dvh flex-col bg-cream-50">
-      <header className="border-b border-slate-200/70 bg-white/90 backdrop-blur-xl">
+    <div className="flex min-h-dvh flex-col bg-papel">
+      <header className="border-b border-linea bg-white/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
           <Logo />
           <Link
             to="/login"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-ink-500 transition hover:text-ink-900"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-tinta/60 transition hover:text-tinta"
           >
             <ArrowLeft size={15} />
             Volver al ingreso
@@ -105,28 +104,28 @@ export default function RegistroPaciente() {
       <main className="mx-auto flex w-full max-w-5xl flex-1 items-center px-4 py-8 sm:px-6">
         <div className="grid w-full gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <section className="hidden lg:block">
-            <span className="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-brand-700 ring-1 ring-inset ring-brand-100">
+            <span className="inline-flex items-center gap-2 rounded-full bg-carmesi/5 px-3 py-1.5 text-[11px] font-semibold text-carmesi ring-1 ring-inset ring-carmesi/10">
               <ShieldCheck size={12} />
               Registro de pacientes
             </span>
-            <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-ink-900">
+            <h1 className="mt-5 text-3xl font-bold tracking-tight text-tinta">
               Cree su cuenta una sola vez
             </h1>
-            <p className="mt-3 max-w-md text-sm leading-relaxed text-ink-500">
+            <p className="mt-3 max-w-md text-sm leading-relaxed text-tinta/60">
               Su cédula será su usuario para entrar al portal. Desde aquí podrá solicitar
               citas, consultar sus estudios visibles y comunicarse con la unidad.
             </p>
-            <ul className="mt-6 space-y-3 text-sm text-ink-600">
+            <ul className="mt-6 space-y-3 text-sm text-tinta/70">
               <li className="flex items-start gap-2.5">
-                <IdCard size={17} className="mt-0.5 shrink-0 text-brand-600" />
+                <IdCard size={17} className="mt-0.5 shrink-0 text-carmesi" />
                 Ingrese su cédula tal como aparece en su documento.
               </li>
               <li className="flex items-start gap-2.5">
-                <LockKeyhole size={17} className="mt-0.5 shrink-0 text-brand-600" />
+                <LockKeyhole size={17} className="mt-0.5 shrink-0 text-carmesi" />
                 Elija una contraseña de al menos 8 caracteres.
               </li>
               <li className="flex items-start gap-2.5">
-                <ShieldCheck size={17} className="mt-0.5 shrink-0 text-brand-600" />
+                <ShieldCheck size={17} className="mt-0.5 shrink-0 text-carmesi" />
                 Su ficha clínica técnica nunca se muestra en el portal del paciente.
               </li>
             </ul>
@@ -135,17 +134,17 @@ export default function RegistroPaciente() {
           <section className="card mx-auto w-full max-w-lg p-6 sm:p-8">
             <div className="lg:hidden">
               <p className="eyebrow">Registro de pacientes</p>
-              <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-ink-900">
+              <h1 className="mt-1 text-2xl font-bold tracking-tight text-tinta">
                 Cree su cuenta
               </h1>
             </div>
             <div className="hidden lg:block">
               <p className="eyebrow">Datos personales</p>
-              <h2 className="mt-1 text-xl font-extrabold tracking-tight text-ink-900">
+              <h2 className="mt-1 text-xl font-bold tracking-tight text-tinta">
                 Complete su registro
               </h2>
             </div>
-            <p className="mt-2 text-sm text-ink-500">
+            <p className="mt-2 text-sm text-tinta/60">
               Todos los campos marcados son obligatorios.
             </p>
 
@@ -158,7 +157,7 @@ export default function RegistroPaciente() {
                   <div className="relative">
                     <IdCard
                       size={16}
-                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-tinta/40"
                     />
                     <input
                       id="reg-cedula"
@@ -193,7 +192,7 @@ export default function RegistroPaciente() {
                 <div className="relative">
                   <UserRound
                     size={16}
-                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-tinta/40"
                   />
                   <input
                     id="reg-nombre"
@@ -215,7 +214,7 @@ export default function RegistroPaciente() {
                   <div className="relative">
                     <Mail
                       size={16}
-                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-tinta/40"
                     />
                     <input
                       id="reg-email"
@@ -236,7 +235,7 @@ export default function RegistroPaciente() {
                   <div className="relative">
                     <Phone
                       size={16}
-                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-tinta/40"
                     />
                     <input
                       id="reg-telefono"
@@ -258,7 +257,7 @@ export default function RegistroPaciente() {
                   <div className="relative">
                     <LockKeyhole
                       size={16}
-                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-tinta/40"
                     />
                     <input
                       id="reg-password"
@@ -273,7 +272,7 @@ export default function RegistroPaciente() {
                     <button
                       type="button"
                       onClick={() => setVerPassword((valor) => !valor)}
-                      className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-ink-700"
+                      className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-tinta/40 transition hover:bg-linea/50 hover:text-tinta/80"
                       aria-label={verPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                     >
                       {verPassword ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -287,7 +286,7 @@ export default function RegistroPaciente() {
                   <div className="relative">
                     <LockKeyhole
                       size={16}
-                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-tinta/40"
                     />
                     <input
                       id="reg-confirmar"
@@ -304,13 +303,13 @@ export default function RegistroPaciente() {
               </div>
 
               {error && (
-                <div
+                <p
                   role="alert"
-                  className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm font-medium text-red-700"
+                  className="flex items-start gap-1.5 text-sm font-medium text-alerta-clinica"
                 >
-                  <AlertCircle size={17} className="mt-0.5 shrink-0" />
-                  <span>{error}</span>
-                </div>
+                  <span aria-hidden="true">⚠</span>
+                  {error}
+                </p>
               )}
 
               <button type="submit" disabled={cargando} className="btn-primary w-full py-3">
@@ -328,7 +327,7 @@ export default function RegistroPaciente() {
               </button>
             </form>
 
-            <p className="mt-4 text-center text-[11px] leading-relaxed text-ink-400">
+            <p className="mt-4 text-center text-[11px] leading-relaxed text-tinta/50">
               Si ya fue registrado por la unidad, use la cédula y la contraseña temporal que
               le entregaron.
             </p>
@@ -338,3 +337,4 @@ export default function RegistroPaciente() {
     </div>
   );
 }
+

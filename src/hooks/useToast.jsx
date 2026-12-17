@@ -7,25 +7,25 @@ import {
   useRef,
   useState,
 } from 'react';
-import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react';
+import { CheckCircle2, Info, X } from 'lucide-react';
 
 const ToastContext = createContext(null);
 
 const ESTILOS = {
   exito: {
     icono: CheckCircle2,
-    caja: 'border-emerald-200 bg-white text-emerald-800',
-    iconoClase: 'text-emerald-500',
+    caja: 'border-linea bg-white text-tinta',
+    iconoClase: 'text-cat-consulta',
   },
   error: {
-    icono: AlertCircle,
-    caja: 'border-red-200 bg-white text-red-800',
-    iconoClase: 'text-red-500',
+    icono: null,
+    caja: 'border-linea bg-white text-tinta',
+    iconoClase: 'text-alerta-clinica',
   },
   info: {
     icono: Info,
-    caja: 'border-sky-200 bg-white text-sky-800',
-    iconoClase: 'text-sky-500',
+    caja: 'border-linea bg-white text-tinta',
+    iconoClase: 'text-tinta/50',
   },
 };
 
@@ -74,12 +74,18 @@ export function ToastProvider({ children }) {
               className={`pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border px-4 py-3 shadow-[0_18px_40px_-24px_rgba(17,43,40,0.5)] ${estilo.caja} animar-entrada`}
               role="status"
             >
-              <Icono size={18} className={`mt-0.5 shrink-0 ${estilo.iconoClase}`} />
+              {Icono ? (
+                <Icono size={18} className={`mt-0.5 shrink-0 ${estilo.iconoClase}`} />
+              ) : (
+                <span className={`mt-0.5 shrink-0 text-base leading-none ${estilo.iconoClase}`} aria-hidden="true">
+                  ⚠
+                </span>
+              )}
               <p className="flex-1 text-sm font-medium leading-snug">{toast.mensaje}</p>
               <button
                 type="button"
                 onClick={() => cerrar(toast.id)}
-                className="rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+                className="rounded-lg p-1 text-tinta/40 transition hover:bg-linea/50 hover:text-tinta/70"
                 aria-label="Cerrar notificación"
               >
                 <X size={14} />

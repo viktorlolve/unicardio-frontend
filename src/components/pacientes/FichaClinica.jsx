@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  AlertCircle,
   ClipboardList,
   HeartPulse,
   Loader2,
+  Lock,
   Plus,
   Save,
-  ShieldAlert,
   X,
 } from 'lucide-react';
 import { Cargando, ErrorEstado } from '../Cargando.jsx';
@@ -142,16 +141,16 @@ export default function FichaClinica({ pacienteId, editable = true }) {
   return (
     <form onSubmit={guardar} className="space-y-4">
       <div className="card overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-linea/70 px-5 py-4">
           <div>
-            <h2 className="text-sm font-extrabold text-ink-900">Ficha clínica base</h2>
-            <p className="mt-0.5 text-[11px] text-ink-400">
+            <h2 className="text-sm font-semibold text-tinta">Ficha clínica base</h2>
+            <p className="mt-0.5 text-[11px] text-tinta/50">
               {datos?.updated_at
                 ? `Última actualización: ${fechaMedia(datos.updated_at)}`
                 : 'Aún no hay datos registrados para este paciente.'}
             </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-2.5 py-1 text-[10px] font-bold text-brand-700 ring-1 ring-inset ring-brand-100">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-papel px-2.5 py-1 text-[10px] font-medium text-tinta/60 ring-1 ring-inset ring-linea">
             <HeartPulse size={11} />
             Solo personal médico
           </span>
@@ -230,19 +229,19 @@ export default function FichaClinica({ pacienteId, editable = true }) {
             </label>
             <div className="flex flex-wrap gap-2">
               {factores.length === 0 && (
-                <span className="text-xs text-ink-400">Sin factores registrados.</span>
+                <span className="text-xs text-tinta/50">Sin factores registrados.</span>
               )}
               {factores.map((factor) => (
                 <span
                   key={factor}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-cream-100 px-3 py-1 text-[11px] font-bold text-ink-700 ring-1 ring-inset ring-slate-200"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-linea/45 px-3 py-1 text-[11px] font-medium text-tinta/80 ring-1 ring-inset ring-linea"
                 >
                   {factor}
                   {editable && (
                     <button
                       type="button"
                       onClick={() => quitarFactor(factor)}
-                      className="grid h-4 w-4 place-items-center rounded-full text-ink-400 transition hover:bg-slate-200 hover:text-ink-700"
+                      className="grid h-4 w-4 place-items-center rounded-full text-tinta/50 transition hover:bg-linea/50 hover:text-tinta/80"
                       aria-label={`Quitar ${factor}`}
                     >
                       <X size={10} />
@@ -282,16 +281,16 @@ export default function FichaClinica({ pacienteId, editable = true }) {
         </div>
 
         {errorFormulario && (
-          <div className="mx-5 mb-5 flex items-start gap-2 rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
-            <AlertCircle size={16} className="mt-0.5 shrink-0" />
+          <p className="mx-5 mb-5 flex items-start gap-1.5 text-sm font-medium text-alerta-clinica">
+            <span aria-hidden="true">⚠</span>
             {errorFormulario}
-          </div>
+          </p>
         )}
 
         {editable && (
-          <div className="flex flex-col-reverse gap-2 border-t border-slate-100 bg-cream-50/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="flex items-center gap-1.5 text-[11px] text-ink-400">
-              <ShieldAlert size={13} />
+          <div className="flex flex-col-reverse gap-2 border-t border-linea/70 bg-papel/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="flex items-center gap-1.5 text-[11px] text-tinta/50">
+              <Lock size={13} />
               Esta ficha nunca se muestra en el portal del paciente.
             </p>
             <button
@@ -311,7 +310,7 @@ export default function FichaClinica({ pacienteId, editable = true }) {
       </div>
 
       {!datos && (
-        <p className="flex items-center gap-2 rounded-xl bg-cream-100 px-4 py-3 text-[11px] leading-relaxed text-ink-500">
+        <p className="flex items-center gap-2 rounded-xl bg-linea/45 px-4 py-3 text-[11px] leading-relaxed text-tinta/60">
           <ClipboardList size={14} className="shrink-0" />
           Complete la ficha durante la primera consulta. Los antecedentes y factores de
           riesgo alimentan el historial clínico del paciente.

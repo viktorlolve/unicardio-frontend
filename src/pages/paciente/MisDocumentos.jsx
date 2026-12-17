@@ -47,10 +47,10 @@ export default function MisDocumentos() {
     <div className="space-y-5">
       <header>
         <p className="eyebrow">Mi expediente</p>
-        <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-ink-900">
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-tinta">
           Mis documentos
         </h1>
-        <p className="mt-1 max-w-2xl text-sm text-ink-500">
+        <p className="mt-1 max-w-2xl text-sm text-tinta/60">
           Recetas, órdenes médicas, referencias y otros documentos cargados por tu médico tratante.
         </p>
       </header>
@@ -60,7 +60,7 @@ export default function MisDocumentos() {
           <div className="relative">
             <Search
               size={17}
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-tinta/40"
             />
             <input
               type="search"
@@ -72,7 +72,7 @@ export default function MisDocumentos() {
             />
           </div>
 
-          <div className="flex items-center gap-1 overflow-x-auto rounded-xl bg-cream-100 p-1">
+          <div className="flex items-center gap-1 overflow-x-auto rounded-xl bg-linea/45 p-1">
             {FILTROS.map((opcion) => {
               const activo = filtro === opcion.clave;
               const total = conteos[opcion.clave] ?? 0;
@@ -81,16 +81,16 @@ export default function MisDocumentos() {
                   key={opcion.clave}
                   type="button"
                   onClick={() => setFiltro(opcion.clave)}
-                  className={`inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-bold transition ${
+                  className={`inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold transition ${
                     activo
-                      ? 'bg-white text-brand-800 shadow-sm ring-1 ring-slate-200'
-                      : 'text-ink-500 hover:text-ink-900'
+                      ? 'bg-white text-carmesi shadow-sm ring-1 ring-linea'
+                      : 'text-tinta/60 hover:text-tinta'
                   }`}
                 >
                   {opcion.etiqueta}
                   <span
-                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
-                      activo ? 'bg-brand-50 text-brand-700' : 'bg-white/70 text-ink-400'
+                    className={`dato-clinico rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
+                      activo ? 'bg-carmesi/5 text-carmesi' : 'bg-white/70 text-tinta/50'
                     }`}
                   >
                     {total}
@@ -126,18 +126,18 @@ export default function MisDocumentos() {
               {filtrados.map((documento) => {
                 const config = configTipoDocumento(documento.tipo);
                 return (
-                  <article key={documento.id} className="card card-hover p-4">
+                  <article key={documento.id} className="card card-hover p-5">
                     <div className="flex items-start gap-3">
                       <span
-                        className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ring-1 ring-inset ${config.clase}`}
+                        className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ring-1 ring-inset ${config.clase}`}
                       >
-                        <FileText size={19} />
+                        <FileText size={18} />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="line-clamp-2 text-sm font-bold leading-snug text-ink-900">
+                        <p className="line-clamp-2 text-sm font-semibold leading-snug text-tinta">
                           {documento.nombre_archivo}
                         </p>
-                        <p className="mt-1 text-[11px] text-ink-400">
+                        <p className="mt-1 text-[11px] text-tinta/50">
                           {fechaMedia(documento.fecha)} · {documento.subido_por_nombre}
                         </p>
                         <div className="mt-2.5 flex flex-wrap items-center gap-2">
@@ -147,13 +147,13 @@ export default function MisDocumentos() {
                               href={documento.url}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center gap-1 text-[11px] font-bold text-brand-700 hover:text-brand-900"
+                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-carmesi hover:text-carmesi-oscuro"
                             >
                               <Download size={12} />
                               Abrir documento
                             </a>
                           ) : (
-                            <span className="text-[10px] font-medium text-ink-400">
+                            <span className="text-[10px] font-medium text-tinta/50">
                               Sin archivo adjunto
                             </span>
                           )}
@@ -168,8 +168,8 @@ export default function MisDocumentos() {
         </section>
       )}
 
-      <div className="flex items-start gap-2.5 rounded-xl bg-cream-100 px-4 py-3 text-[11px] leading-relaxed text-ink-500">
-        <ShieldCheck size={15} className="mt-0.5 shrink-0 text-brand-600" />
+      <div className="flex items-start gap-2.5 rounded-xl bg-linea/45 px-4 py-3 text-[11px] leading-relaxed text-tinta/60">
+        <ShieldCheck size={15} className="mt-0.5 shrink-0 text-tinta/45" />
         <p>
           Tus documentos clínicos son privados. Se almacenan en un espacio privado y se
           entregan mediante enlaces firmados de corta duración; solo tú y tu médico tratante

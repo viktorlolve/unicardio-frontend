@@ -80,7 +80,7 @@ export default function PanelMensajes({
       className={`card flex min-h-[520px] flex-col overflow-hidden ${className}`}
       aria-label="Conversación"
     >
-      <header className="flex items-center gap-3 border-b border-slate-100 bg-white px-4 py-3.5 sm:px-5">
+      <header className="flex items-center gap-3 border-b border-linea/70 bg-white px-4 py-3.5 sm:px-5">
         {onVolver && (
           <button
             type="button"
@@ -93,18 +93,18 @@ export default function PanelMensajes({
         )}
         <Avatar nombre={tituloFinal} tamano="sm" />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-extrabold text-ink-900">{tituloFinal}</p>
-          <p className="truncate text-xs font-medium text-ink-400">{subtituloFinal}</p>
+          <p className="truncate text-sm font-semibold text-tinta">{tituloFinal}</p>
+          <p className="truncate text-xs font-medium text-tinta/50">{subtituloFinal}</p>
         </div>
-        <span className="hidden items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 ring-1 ring-inset ring-emerald-200 sm:inline-flex">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+        <span className="hidden items-center gap-1.5 rounded-full bg-cat-imagen-bg px-2.5 py-1 text-[11px] font-medium text-cat-imagen ring-1 ring-inset ring-cat-imagen/20 sm:inline-flex">
+          <span className="h-1.5 w-1.5 rounded-full bg-cat-imagen" />
           Seguro
         </span>
       </header>
 
       <div
         ref={fondoRef}
-        className="flex-1 space-y-3 overflow-y-auto bg-[radial-gradient(circle_at_top_left,_#eef8f5,_#f8fbfa_55%)] px-4 py-5 sm:px-5"
+        className="flex-1 space-y-3 overflow-y-auto bg-papel px-4 py-5 sm:px-5"
       >
         {!conversacionId && (
           <EmptyState
@@ -147,31 +147,32 @@ export default function PanelMensajes({
             <div key={mensaje.id}>
               {mostrarDia && (
                 <div className="my-4 flex items-center gap-3">
-                  <span className="h-px flex-1 bg-slate-200/70" />
-                  <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-ink-400 ring-1 ring-slate-200">
+                  <span className="h-px flex-1 bg-linea/50" />
+                  <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-medium text-tinta/50 ring-1 ring-linea">
                     {fechaMedia(mensaje.created_at)}
                   </span>
-                  <span className="h-px flex-1 bg-slate-200/70" />
+                  <span className="h-px flex-1 bg-linea/50" />
                 </div>
               )}
               <div className={`flex ${propio ? 'justify-end' : 'justify-start'}`}>
                 <div className={`max-w-[85%] sm:max-w-[72%] ${propio ? 'items-end' : 'items-start'}`}>
                   {!propio && (
-                    <p className="mb-1 ml-1 text-[10px] font-bold uppercase tracking-wide text-ink-400">
-                      {mensaje.autor?.nombre || (mensaje.autor_rol === 'medico' ? 'Médico' : 'Paciente')}
+                    <p className="mb-1 ml-1 text-[10px] font-medium text-tinta/50">
+                      {mensaje.autor?.nombre ||
+                        (mensaje.autor_rol === 'medico' ? 'Médico' : 'Paciente')}
                     </p>
                   )}
                   <div
                     className={`rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed shadow-sm ${
                       propio
-                        ? 'rounded-br-md bg-brand-800 text-white'
-                        : 'rounded-bl-md border border-slate-100 bg-white text-ink-900'
+                        ? 'rounded-br-md bg-carmesi text-white'
+                        : 'rounded-bl-md border border-linea/70 bg-white text-tinta'
                     }`}
                   >
                     <p className="whitespace-pre-wrap break-words">{mensaje.contenido}</p>
                   </div>
                   <p
-                    className={`mt-1 px-1 text-[10px] font-medium text-ink-400 ${
+                    className={`mt-1 px-1 text-[10px] font-medium text-tinta/50 ${
                       propio ? 'text-right' : ''
                     }`}
                   >
@@ -187,7 +188,7 @@ export default function PanelMensajes({
 
       <form
         onSubmit={enviar}
-        className="border-t border-slate-100 bg-white px-3 pb-3 pt-3 sm:px-5 sm:pb-4"
+        className="border-t border-linea/70 bg-white px-3 pb-3 pt-3 sm:px-5 sm:pb-4"
       >
         <div className="flex items-center gap-2">
           <input
@@ -203,13 +204,13 @@ export default function PanelMensajes({
           <button
             type="submit"
             disabled={!conversacionId || !texto.trim() || enviando}
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-800 text-white transition hover:bg-brand-900 disabled:opacity-40"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-carmesi text-white transition hover:bg-carmesi-oscuro disabled:opacity-40"
             aria-label="Enviar mensaje"
           >
             {enviando ? <Loader2 size={18} className="animate-spin" /> : <Send size={17} />}
           </button>
         </div>
-        <p className="mt-2 px-2 text-[11px] leading-snug text-ink-400">{nota}</p>
+        <p className="mt-2 px-2 text-[11px] leading-snug text-tinta/50">{nota}</p>
       </form>
     </section>
   );

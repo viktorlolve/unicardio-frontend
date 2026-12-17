@@ -1,117 +1,144 @@
 export const ESTADOS_CITA = {
   disponible: {
     etiqueta: 'Disponible',
-    clase: 'bg-sky-50 text-sky-700 ring-sky-200',
-    punto: 'bg-sky-500',
+    clase: 'bg-cat-imagen-bg text-cat-imagen ring-cat-imagen/20',
+    punto: 'bg-cat-imagen',
   },
   apartada: {
     etiqueta: 'Apartada',
-    clase: 'bg-amber-50 text-amber-800 ring-amber-200',
-    punto: 'bg-amber-500',
+    clase: 'bg-cat-laboratorio-bg text-cat-laboratorio ring-cat-laboratorio/20',
+    punto: 'bg-cat-laboratorio',
   },
   confirmada: {
     etiqueta: 'Confirmada',
-    clase: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-    punto: 'bg-emerald-500',
+    clase: 'bg-cat-imagen-bg text-cat-imagen ring-cat-imagen/20',
+    punto: 'bg-cat-imagen',
   },
   recordatorio_enviado: {
     etiqueta: 'Recordatorio enviado',
-    clase: 'bg-indigo-50 text-indigo-700 ring-indigo-200',
-    punto: 'bg-indigo-500',
+    clase: 'bg-cat-imagen-bg text-cat-imagen ring-cat-imagen/20',
+    punto: 'bg-cat-imagen',
   },
   cancelada: {
     etiqueta: 'Cancelada',
-    clase: 'bg-slate-100 text-slate-600 ring-slate-200',
-    punto: 'bg-slate-400',
+    clase: 'bg-cat-otro-bg text-cat-otro ring-cat-otro/20',
+    punto: 'bg-cat-otro',
   },
   no_asistio: {
     etiqueta: 'No asistió',
-    clase: 'bg-red-50 text-red-700 ring-red-200',
-    punto: 'bg-red-500',
+    clase: 'bg-cat-otro-bg text-cat-otro ring-cat-otro/20',
+    punto: 'bg-cat-otro',
   },
   completada: {
     etiqueta: 'Completada',
-    clase: 'bg-teal-50 text-teal-700 ring-teal-200',
-    punto: 'bg-teal-500',
+    clase: 'bg-cat-consulta-bg text-cat-consulta ring-cat-consulta/20',
+    punto: 'bg-cat-consulta',
   },
 };
 
 export const ESTADOS_TRATAMIENTO = {
   activo: {
     etiqueta: 'Activo',
-    clase: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-    punto: 'bg-emerald-500',
+    clase: 'bg-cat-imagen-bg text-cat-imagen ring-cat-imagen/20',
+    punto: 'bg-cat-imagen',
   },
   finalizado: {
     etiqueta: 'Finalizado',
-    clase: 'bg-slate-100 text-slate-600 ring-slate-200',
-    punto: 'bg-slate-400',
+    clase: 'bg-cat-otro-bg text-cat-otro ring-cat-otro/20',
+    punto: 'bg-cat-otro',
   },
   suspendido: {
     etiqueta: 'Suspendido',
-    clase: 'bg-amber-50 text-amber-800 ring-amber-200',
-    punto: 'bg-amber-500',
+    clase: 'bg-cat-laboratorio-bg text-cat-laboratorio ring-cat-laboratorio/20',
+    punto: 'bg-cat-laboratorio',
   },
 };
 
 export const ESTADOS_EXAMEN = {
   pendiente: {
     etiqueta: 'Pendiente',
-    clase: 'bg-amber-50 text-amber-800 ring-amber-200',
-    punto: 'bg-amber-500',
+    clase: 'bg-cat-laboratorio-bg text-cat-laboratorio ring-cat-laboratorio/20',
+    punto: 'bg-cat-laboratorio',
   },
   cargado: {
     etiqueta: 'Resultados cargados',
-    clase: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-    punto: 'bg-emerald-500',
+    clase: 'bg-cat-imagen-bg text-cat-imagen ring-cat-imagen/20',
+    punto: 'bg-cat-imagen',
   },
 };
 
 export const TIPOS_DOCUMENTO = {
   receta: {
     etiqueta: 'Receta',
-    clase: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-    punto: 'bg-emerald-500',
+    clase: 'bg-cat-imagen-bg text-cat-imagen ring-cat-imagen/20',
+    punto: 'bg-cat-imagen',
   },
   orden_medica: {
     etiqueta: 'Orden médica',
-    clase: 'bg-coral-50 text-coral-600 ring-coral-200',
-    punto: 'bg-coral-500',
+    clase: 'bg-cat-consulta-bg text-cat-consulta ring-cat-consulta/20',
+    punto: 'bg-cat-consulta',
   },
   referencia: {
     etiqueta: 'Referencia',
-    clase: 'bg-sky-50 text-sky-700 ring-sky-200',
-    punto: 'bg-sky-500',
+    clase: 'bg-cat-laboratorio-bg text-cat-laboratorio ring-cat-laboratorio/20',
+    punto: 'bg-cat-laboratorio',
   },
   otro: {
     etiqueta: 'Otro',
-    clase: 'bg-slate-100 text-slate-600 ring-slate-200',
-    punto: 'bg-slate-400',
+    clase: 'bg-cat-otro-bg text-cat-otro ring-cat-otro/20',
+    punto: 'bg-cat-otro',
   },
 };
 
 export const ROLES = {
   medico: {
     etiqueta: 'Médico',
-    clase: 'bg-brand-50 text-brand-800 ring-brand-200',
-    punto: 'bg-brand-500',
+    clase: 'bg-cat-consulta-bg text-cat-consulta ring-cat-consulta/20',
+    punto: 'bg-cat-consulta',
   },
   staff: {
     etiqueta: 'Staff',
-    clase: 'bg-violet-50 text-violet-700 ring-violet-200',
-    punto: 'bg-violet-500',
+    clase: 'bg-cat-laboratorio-bg text-cat-laboratorio ring-cat-laboratorio/20',
+    punto: 'bg-cat-laboratorio',
   },
   paciente: {
     etiqueta: 'Paciente',
-    clase: 'bg-coral-50 text-coral-600 ring-coral-200',
-    punto: 'bg-coral-500',
+    clase: 'bg-cat-imagen-bg text-cat-imagen ring-cat-imagen/20',
+    punto: 'bg-cat-imagen',
+  },
+};
+
+export const CATEGORIAS_ESTUDIO = {
+  laboratorio: {
+    etiqueta: 'Laboratorio',
+    clase: 'bg-cat-laboratorio-bg text-cat-laboratorio ring-cat-laboratorio/20',
+    borde: 'border-l-cat-laboratorio',
+    punto: 'bg-cat-laboratorio',
+  },
+  imagen: {
+    etiqueta: 'Imagen',
+    clase: 'bg-cat-imagen-bg text-cat-imagen ring-cat-imagen/20',
+    borde: 'border-l-cat-imagen',
+    punto: 'bg-cat-imagen',
+  },
+  consulta: {
+    etiqueta: 'Consulta',
+    clase: 'bg-cat-consulta-bg text-cat-consulta ring-cat-consulta/20',
+    borde: 'border-l-cat-consulta',
+    punto: 'bg-cat-consulta',
+  },
+  otro: {
+    etiqueta: 'Otro',
+    clase: 'bg-cat-otro-bg text-cat-otro ring-cat-otro/20',
+    borde: 'border-l-cat-otro',
+    punto: 'bg-cat-otro',
   },
 };
 
 const FALLBACK = {
   etiqueta: 'Desconocido',
-  clase: 'bg-slate-100 text-slate-600 ring-slate-200',
-  punto: 'bg-slate-400',
+  clase: 'bg-cat-otro-bg text-cat-otro ring-cat-otro/20',
+  punto: 'bg-cat-otro',
 };
 
 const configurar = (mapa) => (valor) => ({
@@ -125,3 +152,8 @@ export const configEstadoTratamiento = configurar(ESTADOS_TRATAMIENTO);
 export const configEstadoExamen = configurar(ESTADOS_EXAMEN);
 export const configTipoDocumento = configurar(TIPOS_DOCUMENTO);
 export const configRol = configurar(ROLES);
+export const configCategoriaEstudio = (categoria) => ({
+  ...CATEGORIAS_ESTUDIO.otro,
+  etiqueta: categoria || CATEGORIAS_ESTUDIO.otro.etiqueta,
+  ...(CATEGORIAS_ESTUDIO[categoria] ?? {}),
+});

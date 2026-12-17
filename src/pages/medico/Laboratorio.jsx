@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  AlertTriangle,
+  Activity,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -79,11 +79,11 @@ export default function Laboratorio() {
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="eyebrow">Laboratorio clínico</p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-ink-900">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-tinta">
             Exámenes y resultados
           </h1>
-          <p className="mt-1 text-sm text-ink-500">
-            Solicitudes de la unidad, carga de resultados y alerta automática de valores fuera
+          <p className="mt-1 text-sm text-tinta/60">
+            Solicitudes de la unidad, carga de resultados y marcado automático de valores fuera
             de rango.
           </p>
         </div>
@@ -97,34 +97,34 @@ export default function Laboratorio() {
         </button>
       </header>
 
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 xl:grid-cols-4">
         <StatCard
           etiqueta="Exámenes"
           valor={conteos.todos}
           detalle="En la unidad"
           icono={FlaskConical}
-          tono="brand"
+          tono="laboratorio"
         />
         <StatCard
           etiqueta="Pendientes"
           valor={conteos.pendiente}
           detalle="Por cargar resultados"
           icono={Clock3}
-          tono="amber"
+          tono="laboratorio"
         />
         <StatCard
           etiqueta="Cargados"
           valor={conteos.cargado}
           detalle="Resultados disponibles"
           icono={CheckCircle2}
-          tono="sky"
+          tono="imagen"
         />
         <StatCard
           etiqueta="Fuera de rango"
           valor={conteos.fuera}
           detalle="Valores que requieren revisión"
-          icono={AlertTriangle}
-          tono="coral"
+          icono={Activity}
+          tono="otro"
         />
       </div>
 
@@ -133,7 +133,7 @@ export default function Laboratorio() {
           <div className="relative w-full lg:max-w-sm">
             <Search
               size={17}
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-tinta/40"
             />
             <input
               type="search"
@@ -145,7 +145,7 @@ export default function Laboratorio() {
             />
           </div>
 
-          <div className="flex items-center gap-1 overflow-x-auto rounded-xl bg-cream-100 p-1">
+          <div className="flex items-center gap-1 overflow-x-auto rounded-xl bg-linea/45 p-1">
             {FILTROS.map((opcion) => {
               const Icono = opcion.icono;
               const activo = filtro === opcion.clave;
@@ -154,17 +154,17 @@ export default function Laboratorio() {
                   key={opcion.clave}
                   type="button"
                   onClick={() => setFiltro(opcion.clave)}
-                  className={`inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-bold transition ${
+                  className={`inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold transition ${
                     activo
-                      ? 'bg-white text-brand-800 shadow-sm ring-1 ring-slate-200'
-                      : 'text-ink-500 hover:text-ink-900'
+                      ? 'bg-white text-carmesi shadow-sm ring-1 ring-linea'
+                      : 'text-tinta/60 hover:text-tinta'
                   }`}
                 >
                   <Icono size={14} />
                   {opcion.etiqueta}
                   <span
-                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
-                      activo ? 'bg-brand-50 text-brand-700' : 'bg-white/70 text-ink-400'
+                    className={`dato-clinico rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
+                      activo ? 'bg-carmesi/5 text-carmesi' : 'bg-white/70 text-tinta/50'
                     }`}
                   >
                     {conteos[opcion.clave]}
@@ -217,45 +217,43 @@ export default function Laboratorio() {
               ).length;
               const abierto = abiertos.has(examen.id);
               return (
-                <article key={examen.id} className="card overflow-hidden">
-                  <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                <article
+                  key={examen.id}
+                  className="card overflow-hidden border-l-4 border-l-cat-laboratorio"
+                >
+                  <div className="flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-4">
                     <div className="flex min-w-0 items-start gap-3">
-                      <span
-                        className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ring-1 ring-inset ${
-                          examen.estado === 'pendiente'
-                            ? 'bg-amber-50 text-amber-600 ring-amber-100'
-                            : 'bg-brand-50 text-brand-700 ring-brand-100'
-                        }`}
-                      >
-                        <FlaskConical size={19} />
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-cat-laboratorio-bg text-cat-laboratorio ring-1 ring-inset ring-cat-laboratorio/15">
+                        <FlaskConical size={17} />
                       </span>
                       <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="text-sm font-extrabold text-ink-900">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <h3 className="text-sm font-semibold text-tinta">
                             {examen.examen?.nombre}
                           </h3>
                           <Badge {...config} />
                         </div>
-                        <p className="mt-1 text-xs text-ink-500">
+                        <p className="mt-0.5 text-xs text-tinta/60">
                           {examen.paciente?.id ? (
                             <Link
                               to={`/medico/pacientes/${examen.paciente.id}`}
-                              className="font-bold text-ink-700 hover:text-brand-700"
+                              className="font-semibold text-tinta/80 hover:text-carmesi"
                             >
                               {examen.paciente.nombre}
                             </Link>
                           ) : (
-                            <span className="font-bold text-ink-700">Paciente</span>
+                            <span className="font-semibold text-tinta/80">Paciente</span>
                           )}{' '}
                           · {fechaMedia(examen.fecha)} · Solicitó {examen.solicitante?.nombre}
                         </p>
                         {examen.estado === 'cargado' && (
-                          <p className="mt-1.5 text-[11px] font-semibold text-ink-400">
+                          <p className="mt-1 text-[11px] font-medium text-tinta/50">
                             {examen.resultados.length} parámetro(s) cargado(s)
                             {resultadoFuera > 0 && (
-                              <span className="text-coral-600">
+                              <span className="text-alerta-clinica">
                                 {' '}
-                                · {resultadoFuera} fuera de rango
+                                · {resultadoFuera} fuera de rango{' '}
+                                <span aria-hidden="true">⚠</span>
                               </span>
                             )}
                           </p>
@@ -288,8 +286,8 @@ export default function Laboratorio() {
                   </div>
 
                   {examen.estado === 'pendiente' && (
-                    <div className="border-t border-slate-100 bg-amber-50/40 px-5 py-3">
-                      <p className="text-[11px] font-semibold text-amber-800">
+                    <div className="border-t border-linea/70 bg-papel px-4 py-2.5">
+                      <p className="text-[11px] font-medium text-tinta/55">
                         Examen pendiente de resultados. El paciente verá el resultado cuando se
                         cargue en el sistema.
                       </p>
@@ -297,61 +295,50 @@ export default function Laboratorio() {
                   )}
 
                   {examen.estado === 'cargado' && abierto && (
-                    <div className="border-t border-slate-100">
+                    <div className="border-t border-linea/70">
                       {examen.resultados.length > 0 ? (
                         <div className="overflow-x-auto">
                           <table className="tabla min-w-[560px]">
                             <thead>
                               <tr>
                                 <th>Parámetro</th>
-                                <th>Resultado</th>
-                                <th>Unidad</th>
-                                <th>Referencia</th>
-                                <th>Estado</th>
+                                <th className="text-right">Resultado</th>
+                                <th className="text-right">Unidad</th>
+                                <th className="text-right">Referencia</th>
                               </tr>
                             </thead>
                             <tbody>
                               {examen.resultados.map((resultado) => (
-                                <tr
-                                  key={resultado.id}
-                                  className={
-                                    resultado.fuera_de_rango ? 'bg-coral-50/60' : ''
-                                  }
-                                >
-                                  <td className="text-sm font-semibold text-ink-900">
+                                <tr key={resultado.id}>
+                                  <td className="text-sm font-medium text-tinta">
                                     {resultado.parametro?.nombre_parametro}
                                   </td>
-                                  <td
-                                    className={`text-sm font-extrabold ${
-                                      resultado.fuera_de_rango
-                                        ? 'text-coral-600'
-                                        : 'text-ink-900'
-                                    }`}
-                                  >
-                                    {resultado.valor}
+                                  <td className="text-right">
+                                    <span
+                                      className={`dato-clinico text-sm font-medium ${
+                                        resultado.fuera_de_rango
+                                          ? 'text-alerta-clinica'
+                                          : 'text-tinta'
+                                      }`}
+                                    >
+                                      {resultado.valor}
+                                    </span>
+                                    {resultado.fuera_de_rango && (
+                                      <span
+                                        className="ml-1.5 text-sm text-alerta-clinica"
+                                        aria-label="Fuera de rango"
+                                      >
+                                        ⚠
+                                      </span>
+                                    )}
                                   </td>
-                                  <td className="text-xs text-ink-500">
+                                  <td className="dato-clinico text-right text-xs text-tinta/60">
                                     {resultado.parametro?.unidad || '—'}
                                   </td>
-                                  <td className="text-xs text-ink-500">
+                                  <td className="dato-clinico text-right text-xs text-tinta/60">
                                     {rangoReferencia(
                                       resultado.parametro?.rango_referencia_min,
                                       resultado.parametro?.rango_referencia_max
-                                    )}
-                                  </td>
-                                  <td>
-                                    {resultado.fuera_de_rango ? (
-                                      <Badge
-                                        etiqueta="Fuera de rango"
-                                        clase="bg-coral-50 text-coral-600 ring-coral-200"
-                                        punto="bg-coral-500"
-                                      />
-                                    ) : (
-                                      <Badge
-                                        etiqueta="Normal"
-                                        clase="bg-emerald-50 text-emerald-700 ring-emerald-200"
-                                        punto="bg-emerald-500"
-                                      />
                                     )}
                                   </td>
                                 </tr>
@@ -360,7 +347,7 @@ export default function Laboratorio() {
                           </table>
                         </div>
                       ) : (
-                        <p className="px-5 py-5 text-sm text-ink-400">
+                        <p className="px-5 py-5 text-sm text-tinta/50">
                           Sin resultados registrados para este examen.
                         </p>
                       )}
@@ -373,7 +360,7 @@ export default function Laboratorio() {
         </section>
       )}
 
-      <p className="rounded-xl bg-cream-100 px-4 py-3 text-[11px] leading-relaxed text-ink-500">
+      <p className="rounded-xl bg-linea/45 px-4 py-3 text-[11px] leading-relaxed text-tinta/60">
         Los valores fuera de rango se calculan automáticamente contra la referencia de cada
         parámetro. El paciente solo visualiza sus propios exámenes.
       </p>

@@ -64,9 +64,9 @@ export default function SolicitarExamen({
   return (
     <form onSubmit={enviar} className="space-y-4">
       {pacienteId ? (
-        <div className="rounded-xl bg-cream-50 px-4 py-3 ring-1 ring-slate-100">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-ink-400">Paciente</p>
-          <p className="mt-0.5 text-sm font-extrabold text-ink-900">{pacienteNombre}</p>
+        <div className="rounded-xl bg-papel px-4 py-3 ring-1 ring-linea">
+          <p className="text-[11px] font-medium text-tinta/50">Paciente</p>
+          <p className="mt-0.5 text-sm font-semibold text-tinta">{pacienteNombre}</p>
         </div>
       ) : (
         <div>
@@ -126,19 +126,19 @@ export default function SolicitarExamen({
       </div>
 
       {examenElegido && (
-        <div className="rounded-2xl border border-brand-100 bg-brand-50/60 p-4">
-          <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide text-brand-800">
-            <FlaskConical size={14} />
+        <div className="rounded-2xl border border-linea bg-papel p-4">
+          <p className="flex items-center gap-2 text-xs font-semibold text-tinta">
+            <FlaskConical size={14} className="text-cat-laboratorio" />
             Parámetros que incluye
           </p>
           <ul className="mt-2.5 grid gap-1.5 sm:grid-cols-2">
             {examenElegido.parametros.map((parametro) => (
               <li
                 key={parametro.id}
-                className="flex items-center justify-between gap-3 rounded-lg bg-white/70 px-3 py-1.5 text-xs"
+                className="flex items-center justify-between gap-3 rounded-lg bg-white px-3 py-1.5 text-xs ring-1 ring-inset ring-linea"
               >
-                <span className="font-semibold text-ink-700">{parametro.nombre_parametro}</span>
-                <span className="shrink-0 font-medium text-ink-400">
+                <span className="font-medium text-tinta/80">{parametro.nombre_parametro}</span>
+                <span className="dato-clinico shrink-0 text-[11px] text-tinta/50">
                   {rangoReferencia(
                     parametro.rango_referencia_min,
                     parametro.rango_referencia_max,
@@ -152,14 +152,18 @@ export default function SolicitarExamen({
       )}
 
       {catalogo.error && (
-        <p className="text-sm font-medium text-red-600">{catalogo.error.message}</p>
+        <p className="flex items-start gap-1.5 text-sm font-medium text-alerta-clinica">
+          <span aria-hidden="true">⚠</span>
+          {catalogo.error.message}
+        </p>
       )}
 
       {error && (
         <p
           role="alert"
-          className="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-700"
+          className="flex items-start gap-1.5 text-sm font-medium text-alerta-clinica"
         >
+          <span aria-hidden="true">⚠</span>
           {error}
         </p>
       )}

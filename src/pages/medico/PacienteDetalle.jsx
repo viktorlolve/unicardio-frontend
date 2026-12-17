@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
-  AlertTriangle,
   ArrowLeft,
   Cake,
   CalendarDays,
@@ -353,105 +352,100 @@ export default function PacienteDetalle() {
     <div className="space-y-5">
       <Link
         to="/medico/pacientes"
-        className="inline-flex items-center gap-1.5 text-xs font-bold text-ink-500 transition hover:text-ink-900"
+        className="inline-flex items-center gap-1.5 text-xs font-bold text-tinta/60 transition hover:text-tinta"
       >
         <ArrowLeft size={15} />
         Volver a pacientes
       </Link>
 
-      <section className="card overflow-hidden">
-        <div className="relative bg-gradient-to-r from-brand-900 via-brand-900 to-brand-800 px-5 py-6 text-white sm:px-6">
-          <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-brand-400/20 blur-3xl" />
-          <div className="relative flex flex-col gap-5 lg:flex-row lg:items-start">
-            <Avatar
-              nombre={datos?.nombre}
-              tamano="lg"
-              className="ring-4 ring-white/15"
-            />
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">
-                  {datos?.nombre}
-                </h1>
-                {compartido ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold text-brand-100 ring-1 ring-inset ring-white/15">
-                    <Share2 size={11} />
-                    Historial compartido
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold text-brand-100 ring-1 ring-inset ring-white/15">
-                    <Lock size={11} />
-                    Historial privado
+      <section className="card overflow-hidden border-l-4 border-l-cat-consulta">
+        <div className="flex flex-col gap-5 p-5 sm:p-6 lg:flex-row lg:items-start">
+          <Avatar nombre={datos?.nombre} tamano="lg" className="ring-linea" />
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-xl font-bold tracking-tight text-tinta sm:text-2xl">
+                {datos?.nombre}
+              </h1>
+              {compartido ? (
+                <span className="inline-flex items-center gap-1 rounded-full bg-cat-consulta-bg px-2.5 py-1 text-[10px] font-medium text-cat-consulta ring-1 ring-inset ring-cat-consulta/20">
+                  <Share2 size={11} />
+                  Historial compartido
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 rounded-full bg-cat-otro-bg px-2.5 py-1 text-[10px] font-medium text-cat-otro ring-1 ring-inset ring-cat-otro/20">
+                  <Lock size={11} />
+                  Historial privado
+                </span>
+              )}
+            </div>
+
+            <div className="mt-4 grid gap-x-8 gap-y-2.5 text-xs sm:grid-cols-2 xl:grid-cols-4">
+              <span className="flex items-center gap-2 text-tinta/65">
+                <Cake size={14} className="shrink-0 text-tinta/40" />
+                <span className="dato-clinico font-medium">
+                  {datos?.edad ? `${datos.edad} años` : 'Edad no registrada'}
+                </span>
+                {datos?.fecha_nacimiento && (
+                  <span className="text-tinta/45">
+                    · {fechaCalendario(datos.fecha_nacimiento)}
                   </span>
                 )}
-              </div>
-
-              <div className="mt-4 grid gap-x-8 gap-y-2.5 text-xs sm:grid-cols-2 xl:grid-cols-4">
-                <span className="flex items-center gap-2 text-brand-100/70">
-                  <Cake size={14} className="text-brand-300" />
-                  {datos?.edad ? `${datos.edad} años` : 'Edad no registrada'}
-                  {datos?.fecha_nacimiento && (
-                    <span className="text-brand-100/40">
-                      · {fechaCalendario(datos.fecha_nacimiento)}
-                    </span>
-                  )}
-                </span>
-                <span className="flex items-center gap-2 truncate text-brand-100/70">
-                  <Phone size={14} className="shrink-0 text-brand-300" />
-                  {datos?.telefono_contacto || 'Sin teléfono'}
-                </span>
-                <span className="flex items-center gap-2 truncate text-brand-100/70">
-                  <Mail size={14} className="shrink-0 text-brand-300" />
-                  {datos?.email}
-                </span>
-                <span className="flex items-center gap-2 truncate text-brand-100/70">
-                  <UserRound size={14} className="shrink-0 text-brand-300" />
-                  {datos?.medico_tratante?.nombre || 'Sin médico tratante'}
-                </span>
-              </div>
+              </span>
+              <span className="flex items-center gap-2 truncate text-tinta/65">
+                <Phone size={14} className="shrink-0 text-tinta/40" />
+                {datos?.telefono_contacto || 'Sin teléfono'}
+              </span>
+              <span className="flex items-center gap-2 truncate text-tinta/65">
+                <Mail size={14} className="shrink-0 text-tinta/40" />
+                {datos?.email}
+              </span>
+              <span className="flex items-center gap-2 truncate text-tinta/65">
+                <UserRound size={14} className="shrink-0 text-tinta/40" />
+                {datos?.medico_tratante?.nombre || 'Sin médico tratante'}
+              </span>
             </div>
+          </div>
 
-            <div className="flex shrink-0 flex-wrap items-center gap-2">
-              {esMedico && datos?.conversacion && (
-                <Link
-                  to={`/medico/chat/${datos.conversacion.id}`}
-                  className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs font-bold text-white transition hover:bg-white/15"
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            {esMedico && datos?.conversacion && (
+              <Link
+                to={`/medico/chat/${datos.conversacion.id}`}
+                className="btn-secondary btn-sm"
+              >
+                <MessageCircle size={14} />
+                Mensaje
+              </Link>
+            )}
+            {esTratante && (
+              <div className="flex items-center gap-2 rounded-xl border border-linea bg-papel px-3 py-2">
+                <Share2 size={14} className="text-tinta/45" />
+                <span className="text-[11px] font-medium text-tinta/70">
+                  Compartir historial
+                </span>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={compartido}
+                  aria-label="Compartir historial con otros médicos"
+                  onClick={alternarHistorial}
+                  disabled={actualizandoShare}
+                  className={`relative h-6 w-11 rounded-full transition ${
+                    compartido ? 'bg-carmesi' : 'bg-linea'
+                  } ${actualizandoShare ? 'opacity-60' : ''}`}
                 >
-                  <MessageCircle size={14} />
-                  Mensaje
-                </Link>
-              )}
-              {esTratante && (
-                <div className="flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-3 py-2">
-                  <Share2 size={14} className="text-brand-200" />
-                  <span className="text-[11px] font-bold text-brand-100/80">
-                    Compartir historial
-                  </span>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={compartido}
-                    aria-label="Compartir historial con otros médicos"
-                    onClick={alternarHistorial}
-                    disabled={actualizandoShare}
-                    className={`relative h-6 w-11 rounded-full transition ${
-                      compartido ? 'bg-brand-400' : 'bg-white/20'
-                    } ${actualizandoShare ? 'opacity-60' : ''}`}
-                  >
-                    <span
-                      className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${
-                        compartido ? 'left-[22px]' : 'left-0.5'
-                      }`}
-                    />
-                  </button>
-                </div>
-              )}
-            </div>
+                  <span
+                    className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${
+                      compartido ? 'left-[22px]' : 'left-0.5'
+                    }`}
+                  />
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </section>
 
-      <div className="flex gap-1 overflow-x-auto rounded-2xl border border-slate-200/80 bg-white p-1">
+      <div className="flex gap-1 overflow-x-auto rounded-2xl border border-linea bg-white p-1">
         {tabs.map((item) => {
           const activo = tab === item.clave;
           const conteo = conteos[item.clave];
@@ -467,8 +461,8 @@ export default function PacienteDetalle() {
               {item.etiqueta}
               {conteo !== undefined && (
                 <span
-                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
-                    activo ? 'bg-brand-100 text-brand-800' : 'bg-slate-100 text-ink-400'
+                  className={`dato-clinico rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
+                    activo ? 'bg-carmesi/10 text-carmesi' : 'bg-linea/50 text-tinta/50'
                   }`}
                 >
                   {conteo}
@@ -485,102 +479,117 @@ export default function PacienteDetalle() {
             <div className="card p-5">
               <div className="flex items-center justify-between">
                 <p className="eyebrow">Próxima cita</p>
-                <CalendarDays size={16} className="text-brand-500" />
+                <CalendarDays size={16} className="text-carmesi/70" />
               </div>
               {proximaCita ? (
                 <>
-                  <p className="mt-3 text-lg font-extrabold text-ink-900">
+                  <p className="mt-3 text-lg font-semibold text-tinta">
                     {fechaMedia(proximaCita.fecha_hora)}
                   </p>
-                  <p className="text-sm font-semibold text-ink-500">
-                    {hora(proximaCita.fecha_hora)} · {proximaCita.duracion_minutos} min
+                  <p className="text-sm font-medium text-tinta/60">
+                    <span className="dato-clinico">{hora(proximaCita.fecha_hora)}</span> ·{' '}
+                    {proximaCita.duracion_minutos} min
                   </p>
                   <div className="mt-3 flex items-center justify-between gap-2">
-                    <span className="truncate text-xs text-ink-500">
+                    <span className="truncate text-xs text-tinta/60">
                       {proximaCita.motivo_consulta || 'Consulta cardiológica'}
                     </span>
                     <Badge {...configEstadoCita(proximaCita.estado)} />
                   </div>
                 </>
               ) : (
-                <p className="mt-4 text-sm text-ink-400">Sin citas próximas.</p>
+                <p className="mt-4 text-sm text-tinta/50">Sin citas próximas.</p>
               )}
             </div>
 
             <div className="card p-5">
               <div className="flex items-center justify-between">
                 <p className="eyebrow">Tratamiento activo</p>
-                <Pill size={16} className="text-emerald-600" />
+                <Pill size={16} className="text-cat-imagen" />
               </div>
               {tratamientoActivo ? (
                 <>
-                  <p className="mt-3 line-clamp-2 text-sm font-extrabold leading-snug text-ink-900">
+                  <p className="mt-3 line-clamp-2 text-sm font-semibold leading-snug text-tinta">
                     {tratamientoActivo.nombre_tratamiento}
                   </p>
-                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-500">
+                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-tinta/60">
                     {tratamientoActivo.descripcion || 'Sin descripción registrada.'}
                   </p>
-                  <p className="mt-3 text-[11px] font-semibold text-emerald-700">
+                  <p className="mt-3 text-[11px] font-semibold text-cat-imagen">
                     Desde {fechaCalendario(tratamientoActivo.fecha_inicio)}
                   </p>
                 </>
               ) : (
-                <p className="mt-4 text-sm text-ink-400">Sin tratamiento activo.</p>
+                <p className="mt-4 text-sm text-tinta/50">Sin tratamiento activo.</p>
               )}
             </div>
 
             <div className="card p-5">
               <div className="flex items-center justify-between">
                 <p className="eyebrow">Último laboratorio</p>
-                <FlaskConical size={16} className="text-coral-500" />
+                <FlaskConical size={16} className="text-cat-laboratorio" />
               </div>
               {ultimoLaboratorio ? (
                 <>
-                  <p className="mt-3 line-clamp-2 text-sm font-extrabold leading-snug text-ink-900">
+                  <p className="mt-3 line-clamp-2 text-sm font-semibold leading-snug text-tinta">
                     {ultimoLaboratorio.examen?.nombre}
                   </p>
-                  <p className="mt-1 text-xs text-ink-500">
+                  <p className="mt-1 text-xs text-tinta/60">
                     {fechaMedia(ultimoLaboratorio.fecha)}
                   </p>
-                  <p className="mt-3 text-[11px] font-semibold text-ink-500">
+                  <p className="mt-3 text-[11px] font-medium text-tinta/60">
                     {ultimoLaboratorio.resultados.length} parámetro(s) ·{' '}
-                    {ultimoLaboratorio.resultados.filter((r) => r.fuera_de_rango).length}{' '}
-                    fuera de rango
+                    <span
+                      className={
+                        ultimoLaboratorio.resultados.some((r) => r.fuera_de_rango)
+                          ? 'text-alerta-clinica'
+                          : ''
+                      }
+                    >
+                      {ultimoLaboratorio.resultados.filter((r) => r.fuera_de_rango).length}{' '}
+                      fuera de rango
+                    </span>
                   </p>
                 </>
               ) : (
-                <p className="mt-4 text-sm text-ink-400">Sin resultados cargados.</p>
+                <p className="mt-4 text-sm text-tinta/50">Sin resultados cargados.</p>
               )}
             </div>
           </div>
 
           {alertas.length > 0 && (
-            <div className="rounded-2xl border border-coral-200 bg-coral-50/70 p-4 sm:p-5">
+            <div className="card p-4">
               <div className="flex items-start gap-3">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-coral-100 text-coral-600">
-                  <AlertTriangle size={18} />
+                <span
+                  className="mt-0.5 shrink-0 text-base leading-none text-alerta-clinica"
+                  aria-hidden="true"
+                >
+                  ⚠
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-extrabold text-coral-600">
+                  <p className="text-sm font-semibold text-tinta">
                     {alertas.length} valor(es) fuera de rango
                   </p>
-                  <p className="mt-0.5 text-xs text-coral-600/75">
+                  <p className="mt-0.5 text-xs text-tinta/55">
                     Revise los resultados antes de la próxima consulta.
                   </p>
-                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                  <div className="mt-3 grid gap-1.5 sm:grid-cols-2">
                     {alertas.slice(0, 4).map((alerta) => (
                       <div
                         key={alerta.id}
-                        className="flex items-center justify-between gap-2 rounded-xl bg-white/80 px-3 py-2 text-xs"
+                        className="flex items-center justify-between gap-2 rounded-lg bg-papel px-3 py-1.5 text-xs ring-1 ring-inset ring-linea"
                       >
                         <div className="min-w-0">
-                          <p className="truncate font-bold text-ink-900">
+                          <p className="truncate font-medium text-tinta">
                             {alerta.parametro?.nombre_parametro}
                           </p>
-                          <p className="truncate text-[10px] text-ink-400">{alerta.examen}</p>
+                          <p className="truncate text-[10px] text-tinta/50">{alerta.examen}</p>
                         </div>
-                        <span className="shrink-0 font-extrabold text-coral-600">
+                        <span className="dato-clinico shrink-0 font-medium text-alerta-clinica">
                           {alerta.valor} {alerta.parametro?.unidad}
+                          <span className="ml-1" aria-hidden="true">
+                            ⚠
+                          </span>
                         </span>
                       </div>
                     ))}
@@ -600,30 +609,30 @@ export default function PacienteDetalle() {
 
           <div className="grid gap-5 lg:grid-cols-2">
             <section className="card overflow-hidden">
-              <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+              <div className="flex items-center justify-between border-b border-linea/70 px-5 py-4">
                 <div>
-                  <h2 className="text-sm font-extrabold text-ink-900">Documentos recientes</h2>
-                  <p className="mt-0.5 text-[11px] text-ink-400">Recetas, órdenes y referencias</p>
+                  <h2 className="text-sm font-semibold text-tinta">Documentos recientes</h2>
+                  <p className="mt-0.5 text-[11px] text-tinta/50">Recetas, órdenes y referencias</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setTab('documentos')}
-                  className="text-xs font-bold text-brand-700 hover:text-brand-900"
+                  className="text-xs font-semibold text-carmesi hover:text-carmesi-oscuro"
                 >
                   Ver todos
                 </button>
               </div>
-              <div className="divide-y divide-slate-50">
+              <div className="divide-y divide-linea/60">
                 {documentos.slice(0, 3).map((documento) => (
                   <div key={documento.id} className="flex items-center gap-3 px-5 py-3.5">
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-sky-50 text-sky-600">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-cat-imagen-bg text-cat-imagen">
                       <FileText size={16} />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-bold text-ink-900">
+                      <p className="truncate text-xs font-semibold text-tinta">
                         {documento.nombre_archivo}
                       </p>
-                      <p className="text-[10px] text-ink-400">
+                      <p className="text-[10px] text-tinta/50">
                         {configTipoDocumento(documento.tipo).etiqueta} ·{' '}
                         {fechaMedia(documento.fecha)}
                       </p>
@@ -642,36 +651,37 @@ export default function PacienteDetalle() {
             </section>
 
             <section className="card overflow-hidden">
-              <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+              <div className="flex items-center justify-between border-b border-linea/70 px-5 py-4">
                 <div>
-                  <h2 className="text-sm font-extrabold text-ink-900">Últimas citas</h2>
-                  <p className="mt-0.5 text-[11px] text-ink-400">Historial reciente de atención</p>
+                  <h2 className="text-sm font-semibold text-tinta">Últimas citas</h2>
+                  <p className="mt-0.5 text-[11px] text-tinta/50">Historial reciente de atención</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setTab('citas')}
-                  className="text-xs font-bold text-brand-700 hover:text-brand-900"
+                  className="text-xs font-semibold text-carmesi hover:text-carmesi-oscuro"
                 >
                   Ver todas
                 </button>
               </div>
-              <div className="divide-y divide-slate-50">
+              <div className="divide-y divide-linea/60">
                 {citas.slice(0, 3).map((cita) => (
                   <div key={cita.id} className="flex items-center gap-3 px-5 py-3.5">
                     <div className="w-11 shrink-0 text-center">
-                      <p className="text-[9px] font-bold uppercase text-ink-400">
+                      <p className="text-[10px] font-medium text-tinta/50">
                         {mesCortoYMD(fechaInput(cita.fecha_hora))}
                       </p>
-                      <p className="text-lg font-extrabold leading-none text-ink-900">
+                      <p className="mt-0.5 text-lg font-semibold leading-none text-tinta">
                         {diaNumeroYMD(fechaInput(cita.fecha_hora))}
                       </p>
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-bold text-ink-900">
+                      <p className="truncate text-xs font-semibold text-tinta">
                         {cita.motivo_consulta || 'Consulta cardiológica'}
                       </p>
-                      <p className="text-[10px] text-ink-400">
-                        {hora(cita.fecha_hora)} · {cita.medico?.nombre}
+                      <p className="text-[10px] text-tinta/50">
+                        <span className="dato-clinico">{hora(cita.fecha_hora)}</span> ·{' '}
+                        {cita.medico?.nombre}
                       </p>
                     </div>
                     <Badge {...configEstadoCita(cita.estado)} className="hidden sm:inline-flex" />
@@ -701,8 +711,8 @@ export default function PacienteDetalle() {
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-sm font-extrabold text-ink-900">Historial de estudios</h2>
-              <p className="mt-0.5 text-xs text-ink-400">
+              <h2 className="text-sm font-semibold text-tinta">Historial de estudios</h2>
+              <p className="mt-0.5 text-xs text-tinta/50">
                 {estudiosHistorial.length} registro(s) · consultas, laboratorio e imagen
               </p>
             </div>
@@ -730,7 +740,7 @@ export default function PacienteDetalle() {
             />
           )}
 
-          <p className="rounded-xl bg-cream-100 px-4 py-3 text-[11px] leading-relaxed text-ink-500">
+          <p className="rounded-xl bg-linea/45 px-4 py-3 text-[11px] leading-relaxed text-tinta/60">
             <ClipboardList size={13} className="mr-1 inline -mt-0.5" />
             El historial reúne consultas, laboratorio e imagen. Use «Nuevo estudio» para
             registrar una consulta o cargar resultados con el formato definido en el catálogo.
@@ -742,8 +752,8 @@ export default function PacienteDetalle() {
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-sm font-extrabold text-ink-900">Documentos clínicos</h2>
-              <p className="mt-0.5 text-xs text-ink-400">
+              <h2 className="text-sm font-semibold text-tinta">Documentos clínicos</h2>
+              <p className="mt-0.5 text-xs text-tinta/50">
                 {documentos.length} archivo(s) en el expediente
               </p>
             </div>
@@ -778,14 +788,14 @@ export default function PacienteDetalle() {
                 return (
                   <article key={documento.id} className="card card-hover p-4">
                     <div className="flex items-start gap-3">
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-cream-100 text-brand-700">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-linea/45 text-tinta/50">
                         <FileText size={18} />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="line-clamp-2 text-sm font-bold leading-snug text-ink-900">
+                        <p className="line-clamp-2 text-sm font-semibold leading-snug text-tinta">
                           {documento.nombre_archivo}
                         </p>
-                        <p className="mt-1 text-[11px] text-ink-400">
+                        <p className="mt-1 text-[11px] text-tinta/50">
                           {fechaMedia(documento.fecha)} · {documento.subido_por_nombre}
                         </p>
                         <div className="mt-2.5 flex flex-wrap items-center gap-2">
@@ -795,13 +805,13 @@ export default function PacienteDetalle() {
                               href={documento.url}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center gap-1 text-[11px] font-bold text-brand-700 hover:text-brand-900"
+                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-carmesi hover:text-carmesi-oscuro"
                             >
                               <Download size={12} />
                               Abrir
                             </a>
                           ) : (
-                            <span className="text-[10px] font-medium text-ink-400">
+                            <span className="text-[10px] font-medium text-tinta/50">
                               Archivo no adjunto en demo
                             </span>
                           )}
@@ -814,7 +824,7 @@ export default function PacienteDetalle() {
             </div>
           )}
 
-          <p className="rounded-xl bg-cream-100 px-4 py-3 text-[11px] leading-relaxed text-ink-500">
+          <p className="rounded-xl bg-linea/45 px-4 py-3 text-[11px] leading-relaxed text-tinta/60">
             En producción los archivos se almacenan en Supabase Storage y se entregan con
             URLs firmadas de expiración corta. Nunca se exponen enlaces públicos.
           </p>
@@ -825,8 +835,8 @@ export default function PacienteDetalle() {
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-sm font-extrabold text-ink-900">Tratamientos</h2>
-              <p className="mt-0.5 text-xs text-ink-400">
+              <h2 className="text-sm font-semibold text-tinta">Tratamientos</h2>
+              <p className="mt-0.5 text-xs text-tinta/50">
                 {tratamientos.length} registro(s) en el expediente
               </p>
             </div>
@@ -861,12 +871,12 @@ export default function PacienteDetalle() {
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-sm font-extrabold text-ink-900">
+                        <h3 className="text-sm font-semibold text-tinta">
                           {tratamiento.nombre_tratamiento}
                         </h3>
                         <Badge {...configEstadoTratamiento(tratamiento.estado)} />
                       </div>
-                      <p className="mt-1 text-[11px] font-medium text-ink-400">
+                      <p className="mt-1 text-[11px] font-medium text-tinta/50">
                         Desde {fechaCalendario(tratamiento.fecha_inicio)}
                         {tratamiento.duracion_estimada_texto
                           ? ` · ${tratamiento.duracion_estimada_texto}`
@@ -887,17 +897,17 @@ export default function PacienteDetalle() {
                   </div>
 
                   {tratamiento.descripcion && (
-                    <p className="mt-3 text-sm leading-relaxed text-ink-700">
+                    <p className="mt-3 text-sm leading-relaxed text-tinta/80">
                       {tratamiento.descripcion}
                     </p>
                   )}
 
                   {tratamiento.recomendaciones_proxima_consulta && (
-                    <div className="mt-3 rounded-xl bg-cream-50 px-3.5 py-3 ring-1 ring-slate-100">
-                      <p className="text-[10px] font-bold uppercase tracking-wide text-ink-400">
+                    <div className="mt-3 rounded-xl bg-papel px-3.5 py-3 ring-1 ring-linea">
+                      <p className="text-[10px] font-medium text-tinta/50">
                         Indicaciones para la próxima consulta
                       </p>
-                      <p className="mt-1 text-xs leading-relaxed text-ink-600">
+                      <p className="mt-1 text-xs leading-relaxed text-tinta/70">
                         {tratamiento.recomendaciones_proxima_consulta}
                       </p>
                     </div>
@@ -913,8 +923,8 @@ export default function PacienteDetalle() {
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-sm font-extrabold text-ink-900">Laboratorio clínico</h2>
-              <p className="mt-0.5 text-xs text-ink-400">
+              <h2 className="text-sm font-semibold text-tinta">Laboratorio clínico</h2>
+              <p className="mt-0.5 text-xs text-tinta/50">
                 {examenes.filter((examen) => examen.estado === 'pendiente').length} pendiente(s)
                 · {examenes.length} examen(es) en total
               </p>
@@ -943,15 +953,15 @@ export default function PacienteDetalle() {
             <div className="space-y-3">
               {examenes.map((examen) => (
                 <article key={examen.id} className="card overflow-hidden">
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3.5 sm:px-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-linea/70 px-4 py-3.5 sm:px-5">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-sm font-extrabold text-ink-900">
+                        <h3 className="text-sm font-semibold text-tinta">
                           {examen.examen?.nombre}
                         </h3>
                         <Badge {...configEstadoExamen(examen.estado)} />
                       </div>
-                      <p className="mt-1 text-[11px] text-ink-400">
+                      <p className="mt-1 text-[11px] text-tinta/50">
                         {fechaMedia(examen.fecha)} · Solicitó {examen.solicitante?.nombre}
                       </p>
                     </div>
@@ -973,50 +983,43 @@ export default function PacienteDetalle() {
                         <thead>
                           <tr>
                             <th>Parámetro</th>
-                            <th>Resultado</th>
-                            <th>Unidad</th>
-                            <th>Referencia</th>
-                            <th>Estado</th>
+                            <th className="text-right">Resultado</th>
+                            <th className="text-right">Unidad</th>
+                            <th className="text-right">Referencia</th>
                           </tr>
                         </thead>
                         <tbody>
                           {examen.resultados.map((resultado) => (
-                            <tr
-                              key={resultado.id}
-                              className={resultado.fuera_de_rango ? 'bg-coral-50/60' : ''}
-                            >
-                              <td className="text-sm font-semibold text-ink-900">
+                            <tr key={resultado.id}>
+                              <td className="text-sm font-medium text-tinta">
                                 {resultado.parametro?.nombre_parametro}
                               </td>
-                              <td
-                                className={`text-sm font-extrabold ${
-                                  resultado.fuera_de_rango ? 'text-coral-600' : 'text-ink-900'
-                                }`}
-                              >
-                                {resultado.valor}
+                              <td className="text-right">
+                                <span
+                                  className={`dato-clinico text-sm font-medium ${
+                                    resultado.fuera_de_rango
+                                      ? 'text-alerta-clinica'
+                                      : 'text-tinta'
+                                  }`}
+                                >
+                                  {resultado.valor}
+                                </span>
+                                {resultado.fuera_de_rango && (
+                                  <span
+                                    className="ml-1.5 text-sm text-alerta-clinica"
+                                    aria-label="Fuera de rango"
+                                  >
+                                    ⚠
+                                  </span>
+                                )}
                               </td>
-                              <td className="text-xs text-ink-500">
+                              <td className="dato-clinico text-right text-xs text-tinta/60">
                                 {resultado.parametro?.unidad || '—'}
                               </td>
-                              <td className="text-xs text-ink-500">
+                              <td className="dato-clinico text-right text-xs text-tinta/60">
                                 {rangoReferencia(
                                   resultado.parametro?.rango_referencia_min,
                                   resultado.parametro?.rango_referencia_max
-                                )}
-                              </td>
-                              <td>
-                                {resultado.fuera_de_rango ? (
-                                  <Badge
-                                    etiqueta="Fuera de rango"
-                                    clase="bg-coral-50 text-coral-600 ring-coral-200"
-                                    punto="bg-coral-500"
-                                  />
-                                ) : (
-                                  <Badge
-                                    etiqueta="Normal"
-                                    clase="bg-emerald-50 text-emerald-700 ring-emerald-200"
-                                    punto="bg-emerald-500"
-                                  />
                                 )}
                               </td>
                             </tr>
@@ -1026,15 +1029,15 @@ export default function PacienteDetalle() {
                     </div>
                   ) : (
                     <div className="px-5 py-6">
-                      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-amber-200 bg-amber-50/60 px-4 py-3">
-                        <p className="text-xs font-semibold text-amber-800">
+                      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-linea bg-papel px-4 py-3">
+                        <p className="text-xs font-medium text-tinta/60">
                           Examen pendiente de resultados.
                         </p>
                         {(esMedico || esStaff) && (
                           <button
                             type="button"
                             onClick={() => setExamenCargar(examen)}
-                            className="text-[11px] font-bold text-brand-700 hover:text-brand-900"
+                            className="text-[11px] font-semibold text-carmesi hover:text-carmesi-oscuro"
                           >
                             Cargar ahora
                           </button>
@@ -1052,8 +1055,8 @@ export default function PacienteDetalle() {
       {tab === 'citas' && (
         <section className="space-y-4">
           <div>
-            <h2 className="text-sm font-extrabold text-ink-900">Historial de citas</h2>
-            <p className="mt-0.5 text-xs text-ink-400">
+            <h2 className="text-sm font-semibold text-tinta">Historial de citas</h2>
+            <p className="mt-0.5 text-xs text-tinta/50">
               {citas.length} cita(s) registradas en la unidad
             </p>
           </div>
@@ -1073,32 +1076,32 @@ export default function PacienteDetalle() {
                 const ymd = fechaInput(cita.fecha_hora);
                 return (
                   <article key={cita.id} className="card flex items-center gap-3 p-3.5 sm:p-4">
-                    <div className="w-14 shrink-0 rounded-xl bg-cream-100 py-2 text-center">
-                      <p className="text-[9px] font-bold uppercase text-ink-400">
+                    <div className="w-14 shrink-0 rounded-xl bg-papel py-2 text-center ring-1 ring-linea">
+                      <p className="text-[10px] font-medium text-tinta/50">
                         {diaSemanaYMD(ymd)}
                       </p>
-                      <p className="text-xl font-extrabold leading-none text-ink-900">
+                      <p className="mt-0.5 text-xl font-semibold leading-none text-tinta">
                         {diaNumeroYMD(ymd)}
                       </p>
-                      <p className="mt-0.5 text-[9px] font-bold uppercase text-ink-400">
+                      <p className="mt-1 text-[10px] font-medium text-tinta/50">
                         {mesCortoYMD(ymd)}
                       </p>
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-sm font-extrabold text-ink-900">
+                        <p className="dato-clinico text-sm font-medium text-tinta">
                           {hora(cita.fecha_hora)}
                         </p>
                         <Badge {...config} />
                       </div>
-                      <p className="mt-0.5 truncate text-xs font-medium text-ink-500">
+                      <p className="mt-0.5 truncate text-xs font-medium text-tinta/60">
                         {cita.motivo_consulta || 'Consulta cardiológica'}
                       </p>
-                      <p className="mt-0.5 truncate text-[10px] text-ink-400">
+                      <p className="mt-0.5 truncate text-[10px] text-tinta/50">
                         {cita.medico?.nombre} · {cita.sede?.nombre}
                       </p>
                     </div>
-                    <ChevronRight size={16} className="shrink-0 text-slate-300" />
+                    <ChevronRight size={16} className="shrink-0 text-tinta/25" />
                   </article>
                 );
               })}
@@ -1142,11 +1145,11 @@ export default function PacienteDetalle() {
                 }}
                 required={!archivoDoc}
               />
-              <p className="mt-1.5 text-[11px] leading-relaxed text-ink-400">
+              <p className="mt-1.5 text-[11px] leading-relaxed text-tinta/50">
                 Se guarda de forma privada y se descarga con un enlace firmado temporal.
                 Tamaño máximo: {Math.round(maxBytesDoc / (1024 * 1024))} MB.
                 {archivoDoc && (
-                  <span className="mt-1 block font-semibold text-ink-500">
+                  <span className="mt-1 block font-semibold text-tinta/60">
                     {archivoDoc.name} ·{' '}
                     {archivoDoc.size >= 1024 * 1024
                       ? `${(archivoDoc.size / (1024 * 1024)).toFixed(1)} MB`
@@ -1221,7 +1224,7 @@ export default function PacienteDetalle() {
                 }
                 placeholder="https://…"
               />
-              <p className="mt-1.5 text-[11px] leading-relaxed text-ink-400">
+              <p className="mt-1.5 text-[11px] leading-relaxed text-tinta/50">
                 El almacenamiento de archivos no está configurado en este entorno. Se
                 registrará el documento en el expediente con un enlace externo opcional.
               </p>
@@ -1229,7 +1232,11 @@ export default function PacienteDetalle() {
           )}
 
           {errorAccion && (
-            <p className="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-700">
+            <p
+              role="alert"
+              className="flex items-start gap-1.5 text-sm font-medium text-alerta-clinica"
+            >
+              <span aria-hidden="true">⚠</span>
               {errorAccion}
             </p>
           )}
@@ -1375,7 +1382,11 @@ export default function PacienteDetalle() {
           </div>
 
           {errorAccion && (
-            <p className="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-700">
+            <p
+              role="alert"
+              className="flex items-start gap-1.5 text-sm font-medium text-alerta-clinica"
+            >
+              <span aria-hidden="true">⚠</span>
               {errorAccion}
             </p>
           )}
@@ -1475,10 +1486,10 @@ export default function PacienteDetalle() {
         descripcion={
           estudioEditar
             ? `${
-                estudioEditar.tipo?.nombre ??
-                estudioEditar.examen?.nombre ??
-                'Estudio'
-              } · ${datos?.nombre}`
+ estudioEditar.tipo?.nombre ??
+ estudioEditar.examen?.nombre ??
+ 'Estudio'
+ } · ${datos?.nombre}`
             : `Registre una consulta, estudio de laboratorio o imagen para ${datos?.nombre}.`
         }
         ancho="max-w-2xl"
@@ -1515,7 +1526,7 @@ export default function PacienteDetalle() {
                 ))}
               </select>
               {tiposEstudio && tiposActivos.length === 0 && (
-                <p className="mt-1.5 text-[11px] text-ink-400">
+                <p className="mt-1.5 text-[11px] text-tinta/50">
                   No hay tipos activos. Cree uno desde el catálogo de estudios.
                 </p>
               )}
@@ -1530,7 +1541,7 @@ export default function PacienteDetalle() {
                 onCancelar={cerrarModalEstudio}
               />
             ) : (
-              <p className="rounded-xl bg-cream-100 px-4 py-3 text-sm text-ink-500">
+              <p className="rounded-xl bg-linea/45 px-4 py-3 text-sm text-tinta/60">
                 Seleccione un tipo para cargar el formulario con sus campos. Los tipos de
                 consulta nacen ocultos al paciente; laboratorio e imagen suelen ser visibles.
               </p>

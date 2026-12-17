@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import {
-  AlertCircle,
   ArrowRight,
   CalendarCheck2,
   Eye,
@@ -27,7 +26,7 @@ const CUENTAS_DEMO = [
     email: 'ebujanda@unicardioha.com',
     password: 'Cardio2026*',
     icono: Stethoscope,
-    clase: 'bg-brand-50 text-brand-700 ring-brand-100',
+    clase: 'bg-carmesi/5 text-carmesi ring-carmesi/10',
   },
   {
     clave: 'staff',
@@ -36,7 +35,7 @@ const CUENTAS_DEMO = [
     email: 'nbujanda@unicardioha.com',
     password: 'Lab2026*',
     icono: FlaskConical,
-    clase: 'bg-violet-50 text-violet-700 ring-violet-100',
+    clase: 'bg-cat-laboratorio-bg text-cat-laboratorio ring-cat-laboratorio/15',
   },
   {
     clave: 'paciente',
@@ -45,7 +44,7 @@ const CUENTAS_DEMO = [
     email: 'paciente@unicardioha.com',
     password: 'Paciente2026*',
     icono: UserRound,
-    clase: 'bg-coral-50 text-coral-600 ring-coral-100',
+    clase: 'bg-cat-imagen-bg text-cat-imagen ring-cat-imagen/15',
   },
 ];
 
@@ -59,7 +58,8 @@ const BENEFICIOS = [
 export default function Login() {
   const { usuario, login } = useAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState('');  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [verPassword, setVerPassword] = useState(false);
   const [cargando, setCargando] = useState(false);
   const [cuentaActiva, setCuentaActiva] = useState(null);
@@ -111,9 +111,9 @@ export default function Login() {
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[1.05fr_0.95fr]">
-      <section className="relative hidden overflow-hidden bg-gradient-to-br from-brand-950 via-brand-950 to-brand-900 p-10 text-white lg:flex lg:flex-col xl:p-14">
-        <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-brand-500/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-40 -right-24 h-[28rem] w-[28rem] rounded-full bg-coral-500/10 blur-3xl" />
+      <section className="relative hidden overflow-hidden bg-tinta p-10 text-white lg:flex lg:flex-col xl:p-14">
+        <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-carmesi/30 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-40 -right-24 h-[28rem] w-[28rem] rounded-full bg-carmesi/20 blur-3xl" />
         <div className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] [background-size:52px_52px]" />
 
         <div className="relative">
@@ -121,18 +121,18 @@ export default function Login() {
         </div>
 
         <div className="relative mt-14 max-w-xl xl:mt-20">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-brand-100/80 backdrop-blur">
-            <span className="h-1.5 w-1.5 rounded-full bg-coral-400" />
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-white/90 backdrop-blur">
+            <span className="h-1.5 w-1.5 rounded-full bg-papel" />
             Unidad Cardiovascular e Hipertensión Arterial
           </span>
 
-          <h1 className="mt-6 text-4xl font-extrabold leading-[1.08] tracking-tight xl:text-[3.4rem]">
+          <h1 className="mt-6 text-4xl font-bold leading-[1.08] tracking-tight xl:text-[3.4rem]">
             Cuidamos tu corazón.
             <br />
-            <span className="text-brand-300">Conectamos tu salud.</span>
+            <span className="text-white/85">Conectamos tu salud.</span>
           </h1>
 
-          <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-brand-100/65">
+          <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-white/75">
             La plataforma clínica de la unidad: agenda, historial, laboratorio y
             comunicación médico-paciente, en un solo espacio seguro.
           </p>
@@ -142,10 +142,10 @@ export default function Login() {
               const Icono = beneficio.icono;
               return (
                 <li key={beneficio.texto} className="flex items-start gap-3">
-                  <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-white/[0.06] text-brand-300 ring-1 ring-inset ring-white/10">
+                  <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-white/[0.06] text-white/85 ring-1 ring-inset ring-white/10">
                     <Icono size={15} strokeWidth={2} />
                   </span>
-                  <span className="pt-1.5 text-sm font-medium leading-snug text-brand-100/75">
+                  <span className="pt-1.5 text-sm font-medium leading-snug text-white/85">
                     {beneficio.texto}
                   </span>
                 </li>
@@ -155,7 +155,7 @@ export default function Login() {
 
           <svg
             viewBox="0 0 620 90"
-            className="mt-10 w-full max-w-lg text-brand-400/40"
+            className="mt-10 w-full max-w-lg text-white/45"
             fill="none"
             aria-hidden="true"
           >
@@ -171,24 +171,24 @@ export default function Login() {
 
         <div className="relative mt-auto pt-12">
           <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur">
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-100/45">
+            <p className="text-[10px] font-semibold text-white/55">
               Equipo de la unidad
             </p>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <div className="flex items-center gap-2.5">
-                <Avatar nombre="Dr. Enrique Bujanda" tamano="sm" className="ring-brand-900" />
+                <Avatar nombre="Dr. Enrique Bujanda" tamano="sm" className="ring-white/20" />
                 <div className="min-w-0">
                   <p className="truncate text-xs font-bold text-white">Dr. Enrique Bujanda</p>
-                  <p className="truncate text-[10px] text-brand-100/55">
+                  <p className="truncate text-[10px] text-white/65">
                     Director médico · Cardiólogo
                   </p>
                 </div>
               </div>
               <div className="flex items-center gap-2.5">
-                <Avatar nombre="Lic. Nathalie Bujanda" tamano="sm" className="ring-brand-900" />
+                <Avatar nombre="Lic. Nathalie Bujanda" tamano="sm" className="ring-white/20" />
                 <div className="min-w-0">
                   <p className="truncate text-xs font-bold text-white">Lic. Nathalie Bujanda</p>
-                  <p className="truncate text-[10px] text-brand-100/55">
+                  <p className="truncate text-[10px] text-white/65">
                     Bioanalista · Laboratorio clínico
                   </p>
                 </div>
@@ -198,17 +198,17 @@ export default function Login() {
         </div>
       </section>
 
-      <section className="flex min-h-dvh items-center justify-center bg-cream-50 px-5 py-10 sm:px-8">
+      <section className="flex min-h-dvh items-center justify-center bg-papel px-5 py-10 sm:px-8">
         <div className="w-full max-w-md">
           <div className="mb-8 lg:hidden">
             <Logo />
           </div>
 
           <p className="eyebrow">Portal clínico</p>
-          <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-ink-900 sm:text-[1.7rem]">
+          <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-tinta sm:text-[1.7rem]">
             Bienvenido de nuevo
           </h2>
-          <p className="mt-1.5 text-sm leading-relaxed text-ink-500">
+          <p className="mt-1.5 text-sm leading-relaxed text-tinta/60">
             Ingrese con las credenciales asignadas por la unidad.
           </p>
 
@@ -220,7 +220,7 @@ export default function Login() {
               <div className="relative">
                 <IdCard
                   size={17}
-                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-tinta/40"
                 />
                 <input
                   id="email"
@@ -245,7 +245,7 @@ export default function Login() {
               <div className="relative">
                 <LockKeyhole
                   size={17}
-                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-tinta/40"
                 />
                 <input
                   id="password"
@@ -263,7 +263,7 @@ export default function Login() {
                 <button
                   type="button"
                   onClick={() => setVerPassword((valor) => !valor)}
-                  className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-ink-700"
+                  className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-tinta/40 transition hover:bg-linea/50 hover:text-tinta/80"
                   aria-label={verPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                 >
                   {verPassword ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -272,13 +272,13 @@ export default function Login() {
             </div>
 
             {error && (
-              <div
+              <p
                 role="alert"
-                className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm font-medium text-red-700"
+                className="flex items-start gap-1.5 text-sm font-medium text-alerta-clinica"
               >
-                <AlertCircle size={17} className="mt-0.5 shrink-0" />
-                <span>{error}</span>
-              </div>
+                <span aria-hidden="true">⚠</span>
+                {error}
+              </p>
             )}
 
             <button type="submit" disabled={cargando} className="btn-primary w-full py-3">
@@ -296,22 +296,22 @@ export default function Login() {
             </button>
           </form>
 
-          <p className="mt-3 text-center text-xs text-ink-500">
+          <p className="mt-3 text-center text-xs text-tinta/60">
             ¿Primera vez en el portal?{' '}
             <Link
               to="/registro"
-              className="font-bold text-brand-700 transition hover:text-brand-900"
+              className="font-bold text-carmesi transition hover:text-carmesi-oscuro"
             >
               Cree su cuenta de paciente
             </Link>
           </p>
 
           <div className="my-7 flex items-center gap-3">
-            <span className="h-px flex-1 bg-slate-200" />
-            <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-400">
+            <span className="h-px flex-1 bg-linea/50" />
+            <span className="text-[10px] font-semibold text-tinta/50">
               Accesos de demostración
             </span>
-            <span className="h-px flex-1 bg-slate-200" />
+            <span className="h-px flex-1 bg-linea/50" />
           </div>
 
           <div className="grid gap-2 sm:grid-cols-3">
@@ -324,7 +324,7 @@ export default function Login() {
                   type="button"
                   onClick={() => entrarDemo(cuenta)}
                   disabled={cargando}
-                  className="group flex items-center gap-2.5 rounded-2xl border border-slate-200 bg-white p-3 text-left transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md disabled:opacity-60 sm:flex-col sm:items-start sm:gap-2"
+                  className="group flex items-center gap-2.5 rounded-2xl border border-linea bg-white p-3 text-left transition hover:-translate-y-0.5 hover:border-carmesi/15 hover:shadow-md disabled:opacity-60 sm:flex-col sm:items-start sm:gap-2"
                   title={`Entrar como ${cuenta.nombre}`}
                 >
                   <span
@@ -337,10 +337,10 @@ export default function Login() {
                     )}
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-[10px] font-bold uppercase tracking-wide text-ink-400">
+                    <span className="block text-[10px] font-semibold text-tinta/50">
                       {cuenta.etiqueta}
                     </span>
-                    <span className="mt-0.5 block truncate text-[11px] font-extrabold text-ink-900">
+                    <span className="mt-0.5 block truncate text-[11px] font-semibold text-tinta">
                       {cuenta.nombre}
                     </span>
                   </span>
@@ -348,19 +348,19 @@ export default function Login() {
               );
             })}
           </div>
-          <p className="mt-3 text-center text-[11px] text-ink-400">
+          <p className="mt-3 text-center text-[11px] text-tinta/50">
             Un clic para probar cada perfil con datos de demostración.
           </p>
 
-          <div className="mt-7 flex items-start gap-2.5 rounded-xl bg-white px-3.5 py-3 text-[11px] leading-relaxed text-ink-500 ring-1 ring-slate-200/80">
-            <ShieldCheck size={15} className="mt-0.5 shrink-0 text-brand-600" />
+          <div className="mt-7 flex items-start gap-2.5 rounded-xl bg-white px-3.5 py-3 text-[11px] leading-relaxed text-tinta/60 ring-1 ring-linea">
+            <ShieldCheck size={15} className="mt-0.5 shrink-0 text-carmesi" />
             <p>
               Acceso protegido. No comparta sus credenciales. Si olvidó su contraseña,
               contacte a la coordinación de la unidad.
             </p>
           </div>
 
-          <p className="mt-8 text-center text-[11px] font-medium text-ink-400">
+          <p className="mt-8 text-center text-[11px] font-medium text-tinta/50">
             © 2026 UnicardioHA · Unidad Cardiovascular e Hipertensión Arterial
           </p>
         </div>
@@ -368,3 +368,4 @@ export default function Login() {
     </div>
   );
 }
+

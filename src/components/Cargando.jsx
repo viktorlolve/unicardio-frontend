@@ -1,4 +1,4 @@
-import { AlertTriangle, Loader2, RefreshCw } from 'lucide-react';
+import { Loader2, RefreshCw } from 'lucide-react';
 
 export function Cargando({ filas = 4, className = '' }) {
   return (
@@ -19,11 +19,11 @@ export function Cargando({ filas = 4, className = '' }) {
 
 export function CargandoPantalla({ mensaje = 'Cargando información segura…' }) {
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-cream-50 px-6 text-center">
-      <div className="grid h-14 w-14 place-items-center rounded-2xl bg-brand-900 text-white shadow-xl shadow-brand-950/20">
+    <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-papel px-6 text-center">
+      <div className="grid h-14 w-14 place-items-center rounded-2xl bg-carmesi text-white shadow-sm ring-1 ring-carmesi-oscuro/20">
         <Loader2 size={24} className="animate-spin" />
       </div>
-      <p className="text-sm font-semibold text-ink-500">{mensaje}</p>
+      <p className="text-sm font-semibold text-tinta/60">{mensaje}</p>
     </div>
   );
 }
@@ -31,16 +31,16 @@ export function CargandoPantalla({ mensaje = 'Cargando información segura…' }
 export function ErrorEstado({ error, onReintentar, compacto = false }) {
   return (
     <div
-      className={`card flex flex-col items-center justify-center gap-4 border-red-100 text-center ${
+      className={`card flex flex-col items-center justify-center gap-3 text-center ${
         compacto ? 'p-6' : 'p-10'
       }`}
     >
-      <span className="grid h-12 w-12 place-items-center rounded-2xl bg-red-50 text-red-500">
-        <AlertTriangle size={22} />
+      <span className="text-base leading-none text-alerta-clinica" aria-hidden="true">
+        ⚠
       </span>
       <div>
-        <h3 className="text-sm font-extrabold text-ink-900">No pudimos cargar la información</h3>
-        <p className="mt-1 max-w-md text-sm text-ink-500">
+        <h3 className="text-sm font-semibold text-tinta">No pudimos cargar la información</h3>
+        <p className="mt-1 max-w-md text-sm text-tinta/60">
           {error?.message || 'Intente nuevamente en unos segundos.'}
         </p>
       </div>

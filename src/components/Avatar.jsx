@@ -1,12 +1,10 @@
 import { iniciales } from '../utils/formato.js';
 
 const PALETAS = [
-  'bg-brand-100 text-brand-800',
-  'bg-coral-100 text-coral-600',
-  'bg-amber-100 text-amber-800',
-  'bg-sky-100 text-sky-800',
-  'bg-violet-100 text-violet-800',
-  'bg-teal-100 text-teal-800',
+  'bg-cat-consulta-bg text-cat-consulta',
+  'bg-cat-laboratorio-bg text-cat-laboratorio',
+  'bg-cat-imagen-bg text-cat-imagen',
+  'bg-cat-otro-bg text-cat-otro',
 ];
 
 const TAMANOS = {
@@ -23,7 +21,7 @@ export default function Avatar({ nombre = '', tamano = 'md', className = '' }) {
 
   return (
     <span
-      className={`inline-grid shrink-0 place-items-center rounded-full font-bold ring-2 ring-white ${PALETAS[indice]} ${TAMANOS[tamano]} ${className}`}
+      className={`inline-grid shrink-0 place-items-center rounded-full font-semibold ring-2 ring-white ${PALETAS[indice]} ${TAMANOS[tamano]} ${className}`}
       aria-hidden="true"
       title={nombre}
     >

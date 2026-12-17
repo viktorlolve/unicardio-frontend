@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  AlertTriangle,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -78,10 +77,10 @@ export default function MisResultados() {
     <div className="space-y-5">
       <header>
         <p className="eyebrow">Laboratorio clínico</p>
-        <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-ink-900">
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-tinta">
           Mis resultados
         </h1>
-        <p className="mt-1 max-w-2xl text-sm text-ink-500">
+        <p className="mt-1 max-w-2xl text-sm text-tinta/60">
           Resultados de los exámenes solicitados por tu médico. Los valores fuera de rango se
           marcan automáticamente para tu seguimiento.
         </p>
@@ -94,15 +93,18 @@ export default function MisResultados() {
       {datos && (
         <>
           {alertas.length > 0 && (
-            <div className="flex flex-col gap-3 rounded-2xl border border-coral-200 bg-coral-50/70 p-4 sm:flex-row sm:items-start sm:p-5">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-coral-100 text-coral-600">
-                <AlertTriangle size={19} />
+            <div className="card flex flex-col gap-3 p-5 sm:flex-row sm:items-start sm:p-6">
+              <span
+                className="mt-0.5 shrink-0 text-base leading-none text-alerta-clinica"
+                aria-hidden="true"
+              >
+                ⚠
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-extrabold text-coral-600">
+                <p className="text-sm font-semibold text-tinta">
                   {alertas.length} valor(es) fuera del rango de referencia
                 </p>
-                <p className="mt-1 text-xs leading-relaxed text-coral-600/80">
+                <p className="mt-1 text-xs leading-relaxed text-tinta/60">
                   Comparte estos resultados con tu médico en la próxima consulta. No ajustes
                   medicamentos por tu cuenta.
                 </p>
@@ -110,11 +112,14 @@ export default function MisResultados() {
                   {alertas.slice(0, 6).map((alerta) => (
                     <span
                       key={alerta.id}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-white/80 px-2.5 py-1.5 text-[11px] font-bold text-ink-700 ring-1 ring-inset ring-coral-100"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-papel px-2.5 py-1.5 text-[11px] font-medium text-tinta/75 ring-1 ring-inset ring-linea"
                     >
                       {alerta.parametro?.nombre_parametro}:
-                      <span className="text-coral-600">
+                      <span className="dato-clinico font-medium text-alerta-clinica">
                         {alerta.valor} {alerta.parametro?.unidad}
+                      </span>
+                      <span className="text-alerta-clinica" aria-hidden="true">
+                        ⚠
                       </span>
                     </span>
                   ))}
@@ -123,7 +128,7 @@ export default function MisResultados() {
             </div>
           )}
 
-          <div className="flex items-center gap-1 overflow-x-auto rounded-xl border border-slate-200/80 bg-white p-1">
+          <div className="flex items-center gap-1 overflow-x-auto rounded-xl border border-linea bg-white p-1">
             {FILTROS.map((opcion) => {
               const Icono = opcion.icono;
               const activo = filtro === opcion.clave;
@@ -132,17 +137,17 @@ export default function MisResultados() {
                   key={opcion.clave}
                   type="button"
                   onClick={() => setFiltro(opcion.clave)}
-                  className={`inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-bold transition ${
+                  className={`inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold transition ${
                     activo
-                      ? 'bg-brand-50 text-brand-800 ring-1 ring-brand-100'
-                      : 'text-ink-500 hover:text-ink-900'
+                      ? 'bg-carmesi/5 text-carmesi ring-1 ring-carmesi/10'
+                      : 'text-tinta/60 hover:text-tinta'
                   }`}
                 >
                   <Icono size={14} />
                   {opcion.etiqueta}
                   <span
-                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
-                      activo ? 'bg-white text-brand-700' : 'bg-slate-100 text-ink-400'
+                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
+                      activo ? 'bg-white text-carmesi' : 'bg-linea/50 text-tinta/50'
                     }`}
                   >
                     {conteos[opcion.clave]}
@@ -177,35 +182,33 @@ export default function MisResultados() {
                   (resultado) => resultado.fuera_de_rango
                 ).length;
                 return (
-                  <article key={examen.id} className="card overflow-hidden">
-                    <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                  <article
+                    key={examen.id}
+                    className="card overflow-hidden border-l-4 border-l-cat-laboratorio"
+                  >
+                    <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
                       <div className="flex min-w-0 items-start gap-3">
-                        <span
-                          className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ring-1 ring-inset ${
-                            examen.estado === 'pendiente'
-                              ? 'bg-amber-50 text-amber-600 ring-amber-100'
-                              : 'bg-brand-50 text-brand-700 ring-brand-100'
-                          }`}
-                        >
-                          <FlaskConical size={19} />
+                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-cat-laboratorio-bg text-cat-laboratorio ring-1 ring-inset ring-cat-laboratorio/15">
+                          <FlaskConical size={18} />
                         </span>
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <h2 className="text-sm font-extrabold text-ink-900">
+                            <h2 className="text-sm font-semibold text-tinta">
                               {examen.examen?.nombre}
                             </h2>
                             <Badge {...config} />
                           </div>
-                          <p className="mt-1 text-[11px] text-ink-400">
+                          <p className="mt-1 text-[11px] text-tinta/50">
                             {fechaMedia(examen.fecha)} · Solicitó {examen.solicitante?.nombre}
                           </p>
                           {examen.estado === 'cargado' && (
-                            <p className="mt-1 text-[11px] font-semibold text-ink-400">
+                            <p className="mt-1 text-[11px] font-medium text-tinta/50">
                               {examen.resultados.length} parámetro(s)
                               {fueraDeRango > 0 && (
-                                <span className="text-coral-600">
+                                <span className="text-alerta-clinica">
                                   {' '}
-                                  · {fueraDeRango} fuera de rango
+                                  · {fueraDeRango} fuera de rango{' '}
+                                  <span aria-hidden="true">⚠</span>
                                 </span>
                               )}
                             </p>
@@ -227,9 +230,9 @@ export default function MisResultados() {
                     </div>
 
                     {examen.estado === 'pendiente' && (
-                      <div className="border-t border-slate-100 bg-amber-50/40 px-4 py-3.5 sm:px-5">
-                        <p className="flex items-start gap-2 text-xs leading-relaxed text-amber-800">
-                          <Clock3 size={14} className="mt-0.5 shrink-0" />
+                      <div className="border-t border-linea/70 bg-papel px-5 py-3.5 sm:px-6">
+                        <p className="flex items-start gap-2 text-xs leading-relaxed text-tinta/60">
+                          <Clock3 size={14} className="mt-0.5 shrink-0 text-tinta/45" />
                           Examen pendiente de resultados. El laboratorio cargará los valores
                           próximamente y podrás consultarlos aquí.
                         </p>
@@ -237,63 +240,52 @@ export default function MisResultados() {
                     )}
 
                     {examen.estado === 'cargado' && abierto && (
-                      <div className="border-t border-slate-100">
+                      <div className="border-t border-linea/70">
                         {examen.resultados.length > 0 ? (
                           <div className="overflow-x-auto">
-                            <table className="tabla min-w-[560px]">
+                            <table className="tabla min-w-[520px]">
                               <thead>
                                 <tr>
                                   <th>Parámetro</th>
-                                  <th>Resultado</th>
-                                  <th>Referencia</th>
-                                  <th>Estado</th>
+                                  <th className="text-right">Resultado</th>
+                                  <th className="text-right">Referencia</th>
                                 </tr>
                               </thead>
                               <tbody>
                                 {examen.resultados.map((resultado) => (
-                                  <tr
-                                    key={resultado.id}
-                                    className={
-                                      resultado.fuera_de_rango ? 'bg-coral-50/60' : ''
-                                    }
-                                  >
-                                    <td className="text-sm font-semibold text-ink-900">
+                                  <tr key={resultado.id}>
+                                    <td className="text-sm font-medium text-tinta">
                                       {resultado.parametro?.nombre_parametro}
                                     </td>
-                                    <td
-                                      className={`text-sm font-extrabold ${
-                                        resultado.fuera_de_rango
-                                          ? 'text-coral-600'
-                                          : 'text-ink-900'
-                                      }`}
-                                    >
-                                      {resultado.valor}
+                                    <td className="text-right">
+                                      <span
+                                        className={`dato-clinico text-sm font-medium ${
+                                          resultado.fuera_de_rango
+                                            ? 'text-alerta-clinica'
+                                            : 'text-tinta'
+                                        }`}
+                                      >
+                                        {resultado.valor}
+                                      </span>
                                       {resultado.parametro?.unidad && (
-                                        <span className="ml-1 text-[11px] font-bold text-ink-400">
+                                        <span className="ml-1 text-[11px] font-medium text-tinta/50">
                                           {resultado.parametro.unidad}
                                         </span>
                                       )}
+                                      {resultado.fuera_de_rango && (
+                                        <span
+                                          className="ml-1.5 text-sm text-alerta-clinica"
+                                          aria-label="Fuera de rango"
+                                        >
+                                          ⚠
+                                        </span>
+                                      )}
                                     </td>
-                                    <td className="text-xs text-ink-500">
+                                    <td className="dato-clinico text-right text-xs text-tinta/60">
                                       {rangoReferencia(
                                         resultado.parametro?.rango_referencia_min,
                                         resultado.parametro?.rango_referencia_max,
                                         resultado.parametro?.unidad
-                                      )}
-                                    </td>
-                                    <td>
-                                      {resultado.fuera_de_rango ? (
-                                        <Badge
-                                          etiqueta="Fuera de rango"
-                                          clase="bg-coral-50 text-coral-600 ring-coral-200"
-                                          punto="bg-coral-500"
-                                        />
-                                      ) : (
-                                        <Badge
-                                          etiqueta="Normal"
-                                          clase="bg-emerald-50 text-emerald-700 ring-emerald-200"
-                                          punto="bg-emerald-500"
-                                        />
                                       )}
                                     </td>
                                   </tr>
@@ -302,7 +294,7 @@ export default function MisResultados() {
                             </table>
                           </div>
                         ) : (
-                          <p className="px-5 py-5 text-sm text-ink-400">
+                          <p className="px-5 py-5 text-sm text-tinta/50">
                             Sin resultados registrados para este examen.
                           </p>
                         )}
@@ -316,8 +308,8 @@ export default function MisResultados() {
         </>
       )}
 
-      <div className="flex items-start gap-2.5 rounded-xl bg-cream-100 px-4 py-3 text-[11px] leading-relaxed text-ink-500">
-        <Info size={15} className="mt-0.5 shrink-0 text-brand-600" />
+      <div className="flex items-start gap-2.5 rounded-xl bg-linea/45 px-4 py-3 text-[11px] leading-relaxed text-tinta/60">
+        <Info size={15} className="mt-0.5 shrink-0 text-tinta/45" />
         <p>
           Los rangos de referencia pueden variar según el laboratorio y tus antecedentes. La
           interpretación de estos resultados corresponde a tu médico tratante.

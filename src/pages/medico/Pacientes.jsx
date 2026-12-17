@@ -155,10 +155,10 @@ export default function Pacientes() {
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="eyebrow">Cartera clínica</p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-ink-900">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-tinta">
             Pacientes de la unidad
           </h1>
-          <p className="mt-1 text-sm text-ink-500">
+          <p className="mt-1 text-sm text-tinta/60">
             {pacientes.length} expediente(s) · {compartidos} con historial compartido ·{' '}
             {conTratamiento} en tratamiento activo
           </p>
@@ -174,7 +174,7 @@ export default function Pacientes() {
           <div className="relative w-full lg:max-w-sm">
             <Search
               size={17}
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-tinta/40"
             />
             <input
               type="search"
@@ -186,7 +186,7 @@ export default function Pacientes() {
             />
           </div>
 
-          <div className="flex items-center gap-1 overflow-x-auto rounded-xl bg-cream-100 p-1">
+          <div className="flex items-center gap-1 overflow-x-auto rounded-xl bg-linea/45 p-1">
             {[
               { clave: 'todos', etiqueta: 'Todos', icono: Users },
               { clave: 'compartido', etiqueta: 'Compartido', icono: Share2 },
@@ -199,10 +199,10 @@ export default function Pacientes() {
                   key={opcion.clave}
                   type="button"
                   onClick={() => setFiltro(opcion.clave)}
-                  className={`inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-bold transition ${
+                  className={`inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold transition ${
                     activo
-                      ? 'bg-white text-brand-800 shadow-sm ring-1 ring-slate-200'
-                      : 'text-ink-500 hover:text-ink-900'
+                      ? 'bg-white text-carmesi shadow-sm ring-1 ring-linea'
+                      : 'text-tinta/60 hover:text-tinta'
                   }`}
                 >
                   <Icono size={14} />
@@ -225,7 +225,7 @@ export default function Pacientes() {
               <thead>
                 <tr>
                   <th>Paciente</th>
-                  <th>Edad</th>
+                  <th className="text-right">Edad</th>
                   <th>Contacto</th>
                   <th>Médico tratante</th>
                   <th>Tratamiento</th>
@@ -243,48 +243,48 @@ export default function Pacientes() {
                       >
                         <Avatar nombre={paciente.nombre} tamano="sm" />
                         <span className="min-w-0">
-                          <span className="block max-w-[220px] truncate text-sm font-bold text-ink-900">
+                          <span className="block max-w-[220px] truncate text-sm font-semibold text-tinta">
                             {paciente.nombre}
                           </span>
-                          <span className="block max-w-[220px] truncate text-[11px] text-ink-400">
+                          <span className="block max-w-[220px] truncate text-[11px] text-tinta/50">
                             {paciente.email}
                           </span>
                         </span>
                       </Link>
                     </td>
-                    <td className="text-sm font-semibold text-ink-500">
+                    <td className="dato-clinico text-right text-sm font-medium text-tinta/65">
                       {paciente.edad ?? '—'}
                     </td>
-                    <td className="text-sm text-ink-500">
+                    <td className="text-sm text-tinta/60">
                       {paciente.telefono_contacto || '—'}
                     </td>
-                    <td className="text-sm text-ink-500">
+                    <td className="text-sm text-tinta/60">
                       {paciente.medico_tratante?.nombre ?? '—'}
                     </td>
                     <td>
                       {paciente.tratamiento_activo ? (
-                        <span className="inline-flex max-w-[190px] items-center gap-1.5 rounded-lg bg-emerald-50 px-2 py-1 text-[11px] font-bold text-emerald-700">
-                          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
+                        <span className="inline-flex max-w-[190px] items-center gap-1.5 rounded-lg bg-cat-imagen-bg px-2 py-1 text-[11px] font-medium text-cat-imagen">
+                          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-cat-imagen" />
                           <span className="truncate">
                             {paciente.tratamiento_activo.nombre_tratamiento}
                           </span>
                         </span>
                       ) : (
-                        <span className="text-xs text-ink-400">Sin tratamiento activo</span>
+                        <span className="text-xs text-tinta/50">Sin tratamiento activo</span>
                       )}
                     </td>
                     <td>
                       {paciente.compartir_con_otros_medicos ? (
                         <Badge
                           etiqueta="Compartido"
-                          clase="bg-brand-50 text-brand-700 ring-brand-200"
-                          punto="bg-brand-500"
+                          clase="bg-carmesi/5 text-carmesi ring-carmesi/20"
+                          punto="bg-carmesi"
                         />
                       ) : (
                         <Badge
                           etiqueta="Privado"
-                          clase="bg-slate-100 text-slate-600 ring-slate-200"
-                          punto="bg-slate-400"
+                          clase="bg-linea/50 text-tinta/70 ring-linea"
+                          punto="bg-linea/50"
                         />
                       )}
                     </td>
@@ -303,35 +303,35 @@ export default function Pacientes() {
             </table>
           </div>
 
-          <div className="divide-y divide-slate-50 md:hidden">
+          <div className="divide-y divide-linea/60 md:hidden">
             {filtrados.map((paciente) => (
               <Link
                 key={paciente.id}
                 to={`/medico/pacientes/${paciente.id}`}
-                className="flex items-start gap-3 px-4 py-4 transition hover:bg-cream-50"
+                className="flex items-start gap-3 px-4 py-4 transition hover:bg-papel"
               >
                 <Avatar nombre={paciente.nombre} tamano="md" />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
-                    <p className="truncate text-sm font-bold text-ink-900">{paciente.nombre}</p>
-                    <ChevronRight size={16} className="mt-0.5 shrink-0 text-slate-300" />
+                    <p className="truncate text-sm font-semibold text-tinta">{paciente.nombre}</p>
+                    <ChevronRight size={16} className="mt-0.5 shrink-0 text-tinta/25" />
                   </div>
-                  <p className="mt-0.5 truncate text-[11px] text-ink-400">{paciente.email}</p>
+                  <p className="mt-0.5 truncate text-[11px] text-tinta/50">{paciente.email}</p>
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                    <span className="rounded-md bg-cream-100 px-1.5 py-0.5 text-[10px] font-bold text-ink-500">
+                    <span className="dato-clinico rounded-md bg-linea/45 px-1.5 py-0.5 text-[10px] font-medium text-tinta/60">
                       {paciente.edad ? `${paciente.edad} años` : 'Edad no registrada'}
                     </span>
                     {paciente.compartir_con_otros_medicos ? (
-                      <span className="rounded-md bg-brand-50 px-1.5 py-0.5 text-[10px] font-bold text-brand-700">
+                      <span className="rounded-md bg-carmesi/5 px-1.5 py-0.5 text-[10px] font-medium text-carmesi">
                         Historial compartido
                       </span>
                     ) : (
-                      <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-500">
+                      <span className="rounded-md bg-linea/50 px-1.5 py-0.5 text-[10px] font-medium text-tinta/60">
                         Historial privado
                       </span>
                     )}
                     {paciente.tratamiento_activo && (
-                      <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                      <span className="rounded-md bg-cat-imagen-bg px-1.5 py-0.5 text-[10px] font-medium text-cat-imagen">
                         En tratamiento
                       </span>
                     )}
@@ -376,33 +376,31 @@ export default function Pacientes() {
       >
         {creado ? (
           <div className="space-y-4">
-            <div className="flex items-center gap-3 rounded-2xl bg-emerald-50 px-4 py-3 ring-1 ring-emerald-100">
-              <span className="grid h-10 w-10 place-items-center rounded-full bg-emerald-500 text-white">
+            <div className="flex items-center gap-3 rounded-2xl bg-papel px-4 py-3 ring-1 ring-linea">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-cat-consulta-bg text-cat-consulta ring-1 ring-inset ring-cat-consulta/15">
                 <Check size={20} />
               </span>
               <div>
-                <p className="text-sm font-extrabold text-emerald-900">
-                  {creado.paciente?.nombre}
-                </p>
-                <p className="text-xs text-emerald-700">Expediente creado correctamente</p>
+                <p className="text-sm font-semibold text-tinta">{creado.paciente?.nombre}</p>
+                <p className="mt-0.5 text-xs text-tinta/55">Expediente creado correctamente</p>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-cream-50 p-4">
-              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-ink-500">
+            <div className="rounded-2xl border border-linea bg-papel p-4">
+              <p className="flex items-center gap-1.5 text-[11px] font-semibold text-tinta/60">
                 <ShieldCheck size={13} />
                 Credenciales de acceso
               </p>
               <div className="mt-3 space-y-2 text-sm">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-ink-400">Correo</span>
-                  <span className="truncate font-bold text-ink-900">
+                  <span className="text-tinta/50">Correo</span>
+                  <span className="truncate font-semibold text-tinta">
                     {creado.credenciales?.email}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-ink-400">Contraseña temporal</span>
-                  <span className="rounded-lg bg-white px-2.5 py-1 font-mono text-sm font-bold text-ink-900 ring-1 ring-slate-200">
+                  <span className="text-tinta/50">Contraseña temporal</span>
+                  <span className="dato-clinico rounded-lg bg-white px-2.5 py-1 text-sm font-medium text-tinta ring-1 ring-linea">
                     {creado.credenciales?.password_temporal || 'Definida por el usuario'}
                   </span>
                 </div>
@@ -419,7 +417,7 @@ export default function Pacientes() {
               )}
             </div>
 
-            <p className="text-xs leading-relaxed text-ink-500">
+            <p className="text-xs leading-relaxed text-tinta/60">
               Guarde la contraseña temporal: no se volverá a mostrar. El paciente podrá
               cambiarla al conectar el módulo de perfil en la Fase 1.
             </p>
@@ -471,7 +469,7 @@ export default function Pacientes() {
                   onChange={(evento) => cambiarCampo('cedula', evento.target.value)}
                   placeholder="V12345678"
                 />
-                <p className="mt-1 text-[11px] text-ink-400">
+                <p className="mt-1 text-[11px] text-tinta/50">
                   El paciente podrá iniciar sesión con esta cédula.
                 </p>
               </div>
@@ -522,20 +520,20 @@ export default function Pacientes() {
               </div>
             </div>
 
-            <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-slate-200 bg-cream-50 px-4 py-3">
+            <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-linea bg-papel px-4 py-3">
               <input
                 type="checkbox"
                 checked={formulario.compartir_con_otros_medicos}
                 onChange={(evento) =>
                   cambiarCampo('compartir_con_otros_medicos', evento.target.checked)
                 }
-                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-700 focus:ring-brand-500"
+                className="mt-0.5 h-4 w-4 rounded border-linea text-carmesi focus:ring-carmesi/20"
               />
               <span>
-                <span className="block text-sm font-bold text-ink-900">
+                <span className="block text-sm font-bold text-tinta">
                   Compartir historial con otros médicos
                 </span>
-                <span className="mt-0.5 block text-xs leading-snug text-ink-500">
+                <span className="mt-0.5 block text-xs leading-snug text-tinta/60">
                   Si está desactivado, solo el médico tratante podrá ver el expediente
                   completo.
                 </span>
@@ -545,8 +543,9 @@ export default function Pacientes() {
             {errorFormulario && (
               <p
                 role="alert"
-                className="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-700"
+                className="flex items-start gap-1.5 text-sm font-medium text-alerta-clinica"
               >
+                <span aria-hidden="true">⚠</span>
                 {errorFormulario}
               </p>
             )}

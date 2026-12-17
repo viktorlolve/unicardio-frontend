@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertTriangle, Loader2, Save } from 'lucide-react';
+import { Loader2, Save } from 'lucide-react';
 import { api } from '../../services/api.js';
 import { useToast } from '../../hooks/useToast.jsx';
 import { rangoReferencia } from '../../utils/formato.js';
@@ -68,28 +68,26 @@ export default function FormularioResultados({ examen, onGuardado, onCancelar })
 
   return (
     <form onSubmit={guardar} className="space-y-4">
-      <div className="rounded-xl bg-cream-50 px-4 py-3 text-xs leading-relaxed text-ink-500 ring-1 ring-slate-100">
+      <div className="rounded-xl bg-papel px-4 py-3 text-xs leading-relaxed text-tinta/60 ring-1 ring-linea">
         Cargue los valores obtenidos. Los campos vacíos no se guardan y los que queden fuera
-        del rango de referencia se marcarán automáticamente.
+        del rango de referencia se marcan con ⚠ junto al valor.
       </div>
 
-      <div className="space-y-2.5">
+      <div className="space-y-2">
         {examen.parametros.map((parametro) => {
           const valor = valores[parametro.id] ?? '';
           const fuera = estaFuera(valor, parametro);
           return (
-            <label
+            <div
               key={parametro.id}
-              className={`block rounded-2xl border p-3.5 transition ${
-                fuera ? 'border-coral-200 bg-coral-50/60' : 'border-slate-100 bg-white'
-              }`}
+              className="rounded-xl border border-linea/80 bg-white p-3"
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <span className="block text-sm font-bold text-ink-900">
+                  <span className="block text-sm font-semibold text-tinta">
                     {parametro.nombre_parametro}
                   </span>
-                  <span className="mt-0.5 block text-[11px] font-medium text-ink-400">
+                  <span className="dato-clinico mt-0.5 block text-[11px] font-normal text-tinta/50">
                     Referencia: {rangoReferencia(
                       parametro.rango_referencia_min,
                       parametro.rango_referencia_max,
@@ -97,40 +95,46 @@ export default function FormularioResultados({ examen, onGuardado, onCancelar })
                     )}
                   </span>
                 </div>
-                {fuera && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-coral-100 px-2 py-0.5 text-[10px] font-bold text-coral-600">
-                    <AlertTriangle size={11} />
-                    Fuera de rango
-                  </span>
-                )}
               </div>
-              <div className="mt-2.5 flex items-center gap-2">
-                <input
-                  type="text"
-                  inputMode="decimal"
-                  value={valor}
-                  onChange={(evento) => cambiar(parametro.id, evento.target.value)}
-                  placeholder="Valor"
-                  maxLength={40}
-                  className={`input py-2 ${fuera ? 'border-coral-300 focus:border-coral-400 focus:ring-coral-500/10' : ''}`}
-                />
+              <div className="mt-2 flex items-center gap-2">
+                <div className="relative flex-1">
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    value={valor}
+                    onChange={(evento) => cambiar(parametro.id, evento.target.value)}
+                    placeholder="Valor"
+                    maxLength={40}
+                    aria-label={parametro.nombre_parametro}
+                    className={`input dato-clinico py-2 ${
+                      fuera
+                        ? 'border-alerta-clinica/50 pr-9 text-alerta-clinica focus:border-alerta-clinica focus:ring-alerta-clinica/10'
+                        : ''
+                    }`}
+                  />
+                  {fuera && (
+                    <span
+                      className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-alerta-clinica"
+                      aria-label="Fuera de rango"
+                    >
+                      ⚠
+                    </span>
+                  )}
+                </div>
                 {parametro.unidad && (
-                  <span className="shrink-0 rounded-lg bg-slate-100 px-2.5 py-2 text-xs font-bold text-ink-500">
+                  <span className="dato-clinico shrink-0 rounded-lg bg-linea/50 px-2.5 py-2 text-xs font-medium text-tinta/60">
                     {parametro.unidad}
                   </span>
                 )}
               </div>
-            </label>
+            </div>
           );
         })}
       </div>
 
       {error && (
-        <p
-          role="alert"
-          className="flex items-start gap-2 rounded-xl bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-700"
-        >
-          <AlertTriangle size={16} className="mt-0.5 shrink-0" />
+        <p role="alert" className="flex items-start gap-2 text-sm font-medium text-alerta-clinica">
+          <span aria-hidden="true">⚠</span>
           {error}
         </p>
       )}

@@ -85,15 +85,15 @@ export default function ChatMedico() {
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="eyebrow">Mensajería clínica</p>
-          <h1 className="mt-1 flex flex-wrap items-center gap-2 text-2xl font-extrabold tracking-tight text-ink-900">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-tinta">
             Conversaciones con pacientes
             {noLeidos > 0 && (
-              <span className="rounded-full bg-coral-500 px-2.5 py-0.5 text-xs font-extrabold text-white">
+              <span className="dato-clinico ml-2 inline-flex align-middle rounded-full bg-carmesi px-2.5 py-0.5 text-[11px] font-medium text-white">
                 {noLeidos} sin leer
               </span>
             )}
           </h1>
-          <p className="mt-1 text-sm text-ink-500">
+          <p className="mt-1 text-sm text-tinta/60">
             Consultas no urgentes entre cada paciente y su médico tratante. Los mensajes se
             actualizan automáticamente.
           </p>
@@ -111,11 +111,11 @@ export default function ChatMedico() {
           }`}
           aria-label="Lista de conversaciones"
         >
-          <div className="border-b border-slate-100 p-3.5">
+          <div className="border-b border-linea/70 p-3.5">
             <div className="relative">
               <Search
                 size={16}
-                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-tinta/40"
               />
               <input
                 type="search"
@@ -179,23 +179,23 @@ export default function ChatMedico() {
                 <Link
                   key={conversacion.id}
                   to={`/medico/chat/${conversacion.id}`}
-                  className={`flex items-start gap-3 border-b border-slate-50 px-4 py-3.5 transition ${
+                  className={`flex items-start gap-3 border-b border-linea/70 px-4 py-3.5 transition ${
                     activa
-                      ? 'bg-brand-50/70 ring-1 ring-inset ring-brand-100'
-                      : 'hover:bg-cream-50'
+                      ? 'bg-carmesi/5 ring-1 ring-inset ring-carmesi/10'
+                      : 'hover:bg-papel'
                   }`}
                 >
                   <Avatar nombre={conversacion.paciente?.nombre} tamano="sm" />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
                       <p
-                        className={`truncate text-xs font-extrabold ${
-                          activa ? 'text-brand-800' : 'text-ink-900'
+                        className={`truncate text-xs font-semibold ${
+                          activa ? 'text-carmesi' : 'text-tinta'
                         }`}
                       >
                         {conversacion.paciente?.nombre}
                       </p>
-                      <span className="shrink-0 text-[10px] font-medium text-ink-400">
+                      <span className="shrink-0 text-[10px] font-medium text-tinta/50">
                         {esHoy ? hora(fechaUltimo) : fechaMedia(fechaUltimo)}
                       </span>
                     </div>
@@ -203,8 +203,8 @@ export default function ChatMedico() {
                       <p
                         className={`truncate text-[11px] leading-snug ${
                           conversacion.no_leidos > 0
-                            ? 'font-bold text-ink-700'
-                            : 'text-ink-400'
+                            ? 'font-semibold text-tinta/80'
+                            : 'text-tinta/50'
                         }`}
                       >
                         {ultimo
@@ -215,7 +215,7 @@ export default function ChatMedico() {
                           : 'Sin mensajes aún'}
                       </p>
                       {conversacion.no_leidos > 0 && (
-                        <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-coral-500 px-1.5 text-[10px] font-extrabold text-white">
+                        <span className="dato-clinico grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-carmesi px-1.5 text-[10px] font-medium text-white">
                           {conversacion.no_leidos}
                         </span>
                       )}
@@ -226,8 +226,8 @@ export default function ChatMedico() {
             })}
           </div>
 
-          <div className="border-t border-slate-100 bg-cream-50/60 px-4 py-3">
-            <p className="flex items-center gap-1.5 text-[10px] font-medium text-ink-400">
+          <div className="border-t border-linea/70 bg-papel/60 px-4 py-3">
+            <p className="flex items-center gap-1.5 text-[10px] font-medium text-tinta/50">
               <Send size={11} />
               {conversaciones.length} conversación(es) activa(s)
             </p>
@@ -243,11 +243,11 @@ export default function ChatMedico() {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 rounded-xl bg-cream-100 px-4 py-3 text-[11px] leading-relaxed text-ink-500">
+      <div className="flex flex-wrap items-center gap-2 rounded-xl bg-linea/45 px-4 py-3 text-[11px] leading-relaxed text-tinta/60">
         <Badge
           etiqueta="Canal seguro"
-          clase="bg-emerald-50 text-emerald-700 ring-emerald-200"
-          punto="bg-emerald-500"
+          clase="bg-cat-imagen-bg text-cat-imagen ring-cat-imagen/20"
+          punto="bg-cat-imagen"
         />
         <span>
           El chat es para consultas administrativas y de seguimiento no urgente. No reemplaza
@@ -291,14 +291,18 @@ export default function ChatMedico() {
           </div>
 
           {pacientes.error && (
-            <p className="text-xs font-medium text-red-600">{pacientes.error.message}</p>
+            <p className="flex items-start gap-1.5 text-xs font-medium text-alerta-clinica">
+              <span aria-hidden="true">⚠</span>
+              {pacientes.error.message}
+            </p>
           )}
 
           {errorNueva && (
             <p
               role="alert"
-              className="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-700"
+              className="flex items-start gap-1.5 text-sm font-medium text-alerta-clinica"
             >
+              <span aria-hidden="true">⚠</span>
               {errorNueva}
             </p>
           )}

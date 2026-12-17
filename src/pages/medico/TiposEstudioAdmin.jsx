@@ -14,6 +14,7 @@ import Badge from '../../components/Badge.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import Modal from '../../components/Modal.jsx';
 import { Cargando, ErrorEstado } from '../../components/Cargando.jsx';
+import { formatearPrecio } from '../../components/TablaPrecios.jsx';
 import { configCategoria } from '../../components/estudios/HistorialTimeline.jsx';
 import { useAuth } from '../../hooks/useAuth.jsx';
 import { useFetch } from '../../hooks/useFetch.js';
@@ -48,6 +49,8 @@ const CAMPO_VACIO = {
 const FORM_VACIO = {
   nombre: '',
   categoria: 'laboratorio',
+  precio: '',
+  mostrar_publico: true,
   visible_para_paciente_default: true,
   activo: true,
   campos: [],
@@ -81,6 +84,9 @@ function formularioDesdeTipo(tipo) {
   return {
     nombre: tipo.nombre ?? '',
     categoria: tipo.categoria ?? 'otro',
+    precio:
+      tipo.precio === null || tipo.precio === undefined ? '' : String(tipo.precio),
+    mostrar_publico: tipo.mostrar_publico !== false,
     visible_para_paciente_default: tipo.visible_para_paciente_default !== false,
     activo: tipo.activo !== false,
     campos: (Array.isArray(tipo.definicion_campos) ? tipo.definicion_campos : []).map(
@@ -90,7 +96,8 @@ function formularioDesdeTipo(tipo) {
 }
 
 export default function TiposEstudioAdmin() {
-  const { esMedico } = useAuth();
+  const { esMedico, esStaff } = useAuth();
+  const puedeGestionar = esMedico || esStaff;
   const { notificar } = useToast();
   const { datos, cargando, error, recargar } = useFetch(
     '/tipos-estudio?incluir_inactivos=true'
@@ -172,6 +179,13 @@ export default function TiposEstudioAdmin() {
       setErrorFormulario('El nombre del tipo de estudio es obligatorio.');
       return;
     }
+    if (formulario.precio !== '') {
+      const precioNumero = Number(formulario.precio);
+      if (!Number.isFinite(precioNumero) || precioNumero < 0) {
+        setErrorFormulario('El precio debe ser un número mayor o igual a cero.');
+        return;
+      }
+    }
 
     const campos = formulario.campos
       .filter((campo) => campo.etiqueta.trim())
@@ -206,6 +220,8 @@ export default function TiposEstudioAdmin() {
       const cuerpo = {
         nombre: formulario.nombre.trim(),
         categoria: formulario.categoria,
+        precio: formulario.precio === '' ? null : Number(formulario.precio),
+        mostrar_publico: formulario.mostrar_publico,
         visible_para_paciente_default:
           formulario.visible_para_paciente_default,
         activo: formulario.activo,
@@ -268,15 +284,15 @@ export default function TiposEstudioAdmin() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="eyebrow">Motor de estudios</p>
-          <h1 className="mt-1 text-xl font-extrabold tracking-tight text-ink-900 sm:text-2xl">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-tinta">
             Catálogo de tipos de estudio
           </h1>
-          <p className="mt-1 text-sm text-ink-500">
+          <p className="mt-1 text-sm text-tinta/60">
             Defina los campos de consultas, laboratorio e imagen. Los formularios del
             expediente se generan a partir de esta configuración.
           </p>
         </div>
-        {esMedico && (
+        {puedeGestionar && (
           <button type="button" onClick={abrirNuevo} className="btn-primary">
             <Plus size={16} />
             Nuevo tipo
@@ -292,7 +308,7 @@ export default function TiposEstudioAdmin() {
           placeholder="Buscar tipo de estudio…"
           aria-label="Buscar tipo de estudio"
         />
-        <span className="text-xs text-ink-400">
+        <span className="text-xs text-tinta/50">
           {filtrados.length} de {tipos.length} tipo(s)
         </span>
       </div>
@@ -325,7 +341,7 @@ export default function TiposEstudioAdmin() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="truncate text-sm font-extrabold text-ink-900">
+                      <h2 className="truncate text-sm font-semibold text-tinta">
                         {tipo.nombre}
                       </h2>
                       <Badge
@@ -336,12 +352,12 @@ export default function TiposEstudioAdmin() {
                       {!activo && (
                         <Badge
                           etiqueta="Inactivo"
-                          clase="bg-slate-100 text-slate-500 ring-slate-200"
-                          punto="bg-slate-400"
+                          clase="bg-linea/50 text-tinta/60 ring-linea"
+                          punto="bg-linea/50"
                         />
                       )}
                     </div>
-                    <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink-400">
+                    <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-tinta/50">
                       <span className="inline-flex items-center gap-1">
                         {tipo.visible_para_paciente_default ? (
                           <Eye size={11} />
@@ -353,19 +369,40 @@ export default function TiposEstudioAdmin() {
                           : 'Oculto al paciente por defecto'}
                       </span>
                       <span>· {campos.length} campo(s)</span>
+                      <span
+                        className={`dato-clinico font-medium ${
+                          tipo.precio === null || tipo.precio === undefined
+                            ? 'text-tinta/50'
+                            : 'text-tinta'
+                        }`}
+                      >
+                        · {formatearPrecio(tipo.precio)}
+                      </span>
+                      <span
+                        className={
+                          tipo.mostrar_publico === false
+                            ? 'text-cat-laboratorio'
+                            : 'text-cat-imagen'
+                        }
+                      >
+                        ·{' '}
+                        {tipo.mostrar_publico === false
+                          ? 'Oculto en landing pública'
+                          : 'Visible en landing pública'}
+                      </span>
                     </p>
                     {campos.length > 0 && (
                       <div className="mt-2 flex flex-wrap gap-1.5">
                         {campos.slice(0, 5).map((campo) => (
                           <span
                             key={campo.clave ?? campo.etiqueta}
-                            className="rounded-full bg-cream-100 px-2 py-0.5 text-[10px] font-semibold text-ink-500 ring-1 ring-inset ring-slate-200"
+                            className="rounded-full bg-linea/45 px-2 py-0.5 text-[10px] font-semibold text-tinta/60 ring-1 ring-inset ring-linea"
                           >
                             {campo.etiqueta ?? campo.clave}
                           </span>
                         ))}
                         {campos.length > 5 && (
-                          <span className="text-[10px] font-semibold text-ink-400">
+                          <span className="text-[10px] font-semibold text-tinta/50">
                             +{campos.length - 5} más
                           </span>
                         )}
@@ -374,7 +411,7 @@ export default function TiposEstudioAdmin() {
                   </div>
                 </div>
 
-                {esMedico && (
+                {puedeGestionar && (
                   <div className="mt-4 flex flex-wrap justify-end gap-2">
                     <button
                       type="button"
@@ -441,33 +478,72 @@ export default function TiposEstudioAdmin() {
             </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="flex items-start gap-2.5 rounded-xl bg-cream-50 px-3.5 py-3 text-sm ring-1 ring-inset ring-slate-100">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="label" htmlFor="tipo-precio">
+                Precio público (USD, opcional)
+              </label>
+              <input
+                id="tipo-precio"
+                className="input"
+                type="number"
+                min="0"
+                step="0.01"
+                value={formulario.precio}
+                onChange={(evento) => cambiar('precio', evento.target.value)}
+                placeholder="Ej. 25.00 — vacío = Consultar"
+              />
+              <p className="mt-1 text-[11px] text-tinta/50">
+                Se muestra en la tabla de precios de la página principal.
+              </p>
+            </div>
+            <label className="flex items-start gap-2.5 self-start rounded-xl bg-papel px-3.5 py-3 text-sm ring-1 ring-inset ring-linea">
               <input
                 type="checkbox"
-                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-700"
+                className="mt-0.5 h-4 w-4 rounded border-linea text-carmesi"
+                checked={formulario.mostrar_publico}
+                onChange={(evento) =>
+                  cambiar('mostrar_publico', evento.target.checked)
+                }
+              />
+              <span>
+                <span className="block font-semibold text-tinta">
+                  Mostrar en la landing pública
+                </span>
+                <span className="mt-0.5 block text-[11px] text-tinta/50">
+                  Si se desactiva, el tipo no aparece en la tabla pública de precios.
+                </span>
+              </span>
+            </label>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="flex items-start gap-2.5 rounded-xl bg-papel px-3.5 py-3 text-sm ring-1 ring-inset ring-linea">
+              <input
+                type="checkbox"
+                className="mt-0.5 h-4 w-4 rounded border-linea text-carmesi"
                 checked={formulario.visible_para_paciente_default}
                 onChange={(evento) =>
                   cambiar('visible_para_paciente_default', evento.target.checked)
                 }
               />
               <span>
-                <span className="block font-bold text-ink-800">Visible al paciente</span>
-                <span className="mt-0.5 block text-[11px] text-ink-400">
+                <span className="block font-semibold text-tinta">Visible al paciente</span>
+                <span className="mt-0.5 block text-[11px] text-tinta/50">
                   Se copia al crear cada estudio; el médico puede cambiarlo después.
                 </span>
               </span>
             </label>
-            <label className="flex items-start gap-2.5 rounded-xl bg-cream-50 px-3.5 py-3 text-sm ring-1 ring-inset ring-slate-100">
+            <label className="flex items-start gap-2.5 rounded-xl bg-papel px-3.5 py-3 text-sm ring-1 ring-inset ring-linea">
               <input
                 type="checkbox"
-                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-700"
+                className="mt-0.5 h-4 w-4 rounded border-linea text-carmesi"
                 checked={formulario.activo}
                 onChange={(evento) => cambiar('activo', evento.target.checked)}
               />
               <span>
-                <span className="block font-bold text-ink-800">Tipo activo</span>
-                <span className="mt-0.5 block text-[11px] text-ink-400">
+                <span className="block font-semibold text-tinta">Tipo activo</span>
+                <span className="mt-0.5 block text-[11px] text-tinta/50">
                   Los tipos inactivos no aparecen al crear estudios nuevos.
                 </span>
               </span>
@@ -477,8 +553,8 @@ export default function TiposEstudioAdmin() {
           <div>
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h3 className="text-sm font-extrabold text-ink-900">Campos del formulario</h3>
-                <p className="mt-0.5 text-[11px] text-ink-400">
+                <h3 className="text-sm font-semibold text-tinta">Campos del formulario</h3>
+                <p className="mt-0.5 text-[11px] text-tinta/50">
                   Cada campo se convierte en una fila de resultados.
                 </p>
               </div>
@@ -489,7 +565,7 @@ export default function TiposEstudioAdmin() {
             </div>
 
             {formulario.campos.length === 0 ? (
-              <p className="mt-3 rounded-xl border border-dashed border-slate-200 bg-cream-50 px-4 py-4 text-center text-xs text-ink-400">
+              <p className="mt-3 rounded-xl border border-dashed border-linea bg-papel px-4 py-4 text-center text-xs text-tinta/50">
                 Sin campos. Puede guardar el tipo vacío y completarlo después.
               </p>
             ) : (
@@ -497,16 +573,16 @@ export default function TiposEstudioAdmin() {
                 {formulario.campos.map((campo, indice) => (
                   <div
                     key={indice}
-                    className="rounded-2xl border border-slate-200 bg-white p-3.5"
+                    className="rounded-2xl border border-linea bg-white p-3.5"
                   >
                     <div className="mb-2 flex items-center justify-between">
-                      <p className="text-[11px] font-bold uppercase tracking-wide text-ink-400">
+                      <p className="text-[11px] font-medium text-tinta/50">
                         Campo {indice + 1}
                       </p>
                       <button
                         type="button"
                         onClick={() => quitarCampo(indice)}
-                        className="btn-icon h-7 w-7 text-coral-500 hover:bg-coral-50"
+                        className="btn-icon h-7 w-7 text-carmesi hover:bg-carmesi/5"
                         aria-label={`Quitar campo ${indice + 1}`}
                       >
                         <Trash2 size={14} />
@@ -528,7 +604,7 @@ export default function TiposEstudioAdmin() {
                       <div>
                         <label className="label">Clave</label>
                         <input
-                          className="input font-mono text-xs"
+                          className="input font-clinico text-xs"
                           value={campo.clave}
                           onChange={(evento) =>
                             cambiarCampo(indice, 'clave', evento.target.value)
@@ -616,12 +692,16 @@ export default function TiposEstudioAdmin() {
           </div>
 
           {errorFormulario && (
-            <p className="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-700">
+            <p
+              role="alert"
+              className="flex items-start gap-1.5 text-sm font-medium text-alerta-clinica"
+            >
+              <span aria-hidden="true">⚠</span>
               {errorFormulario}
             </p>
           )}
 
-          <div className="flex flex-col-reverse gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:justify-end">
+          <div className="flex flex-col-reverse gap-2 border-t border-linea/70 pt-4 sm:flex-row sm:justify-end">
             <button
               type="button"
               onClick={cerrarModal}

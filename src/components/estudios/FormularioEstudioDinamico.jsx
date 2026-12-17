@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { AlertCircle, Check, Loader2, Save } from 'lucide-react';
+import { Check, Loader2, Save } from 'lucide-react';
 import { api } from '../../services/api.js';
 import { hoyISO, rangoReferencia } from '../../utils/formato.js';
 
@@ -26,7 +26,7 @@ function CampoDinamico({ campo, valor, onChange }) {
       <label className="label" htmlFor={id}>
         {campo.etiqueta}
         {campo.unidad && (
-          <span className="ml-1 text-[10px] font-semibold normal-case text-ink-400">
+          <span className="ml-1 text-[10px] font-semibold normal-case text-tinta/50">
             ({campo.unidad})
           </span>
         )}
@@ -40,7 +40,7 @@ function CampoDinamico({ campo, valor, onChange }) {
         <div className="relative">
           <input {...comun} type="number" step="any" inputMode="decimal" placeholder="0" />
           {campo.unidad && (
-            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-ink-400">
+            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-tinta/50">
               {campo.unidad}
             </span>
           )}
@@ -69,7 +69,7 @@ function CampoDinamico({ campo, valor, onChange }) {
 
       {(campo.rango_min !== null && campo.rango_min !== undefined) ||
       (campo.rango_max !== null && campo.rango_max !== undefined) ? (
-        <p className="mt-1 text-[11px] text-ink-400">
+        <p className="mt-1 text-[11px] text-tinta/50">
           Referencia: {rangoReferencia(campo.rango_min, campo.rango_max, campo.unidad)}
         </p>
       ) : null}
@@ -157,7 +157,7 @@ export default function FormularioEstudioDinamico({
   if (!campos.length) {
     return (
       <div className="space-y-4">
-        <p className="rounded-xl bg-cream-100 px-4 py-3 text-sm text-ink-500">
+        <p className="rounded-xl bg-linea/45 px-4 py-3 text-sm text-tinta/60">
           Este tipo de estudio todavía no tiene campos definidos. Puede guardar el registro
           con la fecha y la visibilidad, o pedir al médico que complete el formato en el
           catálogo.
@@ -190,16 +190,21 @@ export default function FormularioEstudioDinamico({
             </select>
           </div>
         </div>
-        <label className="flex items-center gap-2.5 rounded-xl bg-cream-50 px-3.5 py-3 text-sm font-semibold text-ink-700 ring-1 ring-inset ring-slate-100">
+        <label className="flex items-center gap-2.5 rounded-xl bg-papel px-3.5 py-3 text-sm font-semibold text-tinta/80 ring-1 ring-inset ring-linea">
           <input
             type="checkbox"
-            className="h-4 w-4 rounded border-slate-300 text-brand-700"
+            className="h-4 w-4 rounded border-linea text-carmesi"
             checked={Boolean(visible)}
             onChange={(evento) => setVisible(evento.target.checked)}
           />
           Visible para el paciente
         </label>
-        {error && <p className="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-700">{error}</p>}
+        {error && (
+          <p className="flex items-start gap-1.5 text-sm font-medium text-alerta-clinica">
+            <span aria-hidden="true">⚠</span>
+            {error}
+          </p>
+        )}
         <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
           {onCancelar && (
             <button type="button" className="btn-secondary" onClick={onCancelar} disabled={guardando}>
@@ -265,16 +270,16 @@ export default function FormularioEstudioDinamico({
         </div>
       </div>
 
-      <label className="flex items-start gap-2.5 rounded-xl bg-cream-50 px-3.5 py-3 text-sm ring-1 ring-inset ring-slate-100">
+      <label className="flex items-start gap-2.5 rounded-xl bg-papel px-3.5 py-3 text-sm ring-1 ring-inset ring-linea">
         <input
           type="checkbox"
-          className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-700"
+          className="mt-0.5 h-4 w-4 rounded border-linea text-carmesi"
           checked={Boolean(visible)}
           onChange={(evento) => setVisible(evento.target.checked)}
         />
         <span>
-          <span className="block font-bold text-ink-800">Visible para el paciente</span>
-          <span className="mt-0.5 block text-[11px] leading-relaxed text-ink-400">
+          <span className="block font-semibold text-tinta">Visible para el paciente</span>
+          <span className="mt-0.5 block text-[11px] leading-relaxed text-tinta/50">
             {tipo.categoria === 'consulta'
               ? 'Las consultas nacen ocultas porque contienen notas técnicas del médico.'
               : 'Los resultados de laboratorio e imagen suelen ser visibles.'}
@@ -283,10 +288,10 @@ export default function FormularioEstudioDinamico({
       </label>
 
       {error && (
-        <div className="flex items-start gap-2 rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
-          <AlertCircle size={16} className="mt-0.5 shrink-0" />
+        <p className="flex items-start gap-1.5 text-sm font-medium text-alerta-clinica">
+          <span aria-hidden="true">⚠</span>
           {error}
-        </div>
+        </p>
       )}
 
       <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">

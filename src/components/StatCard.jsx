@@ -2,11 +2,11 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 
 const TONOS = {
-  brand: 'bg-brand-50 text-brand-700 ring-brand-100',
-  coral: 'bg-coral-50 text-coral-600 ring-coral-100',
-  amber: 'bg-amber-50 text-amber-700 ring-amber-100',
-  sky: 'bg-sky-50 text-sky-700 ring-sky-100',
-  violet: 'bg-violet-50 text-violet-700 ring-violet-100',
+  brand: 'bg-cat-consulta-bg text-cat-consulta ring-cat-consulta/15',
+  consulta: 'bg-cat-consulta-bg text-cat-consulta ring-cat-consulta/15',
+  laboratorio: 'bg-cat-laboratorio-bg text-cat-laboratorio ring-cat-laboratorio/15',
+  imagen: 'bg-cat-imagen-bg text-cat-imagen ring-cat-imagen/15',
+  otro: 'bg-cat-otro-bg text-cat-otro ring-cat-otro/15',
 };
 
 export default function StatCard({
@@ -14,39 +14,37 @@ export default function StatCard({
   valor,
   detalle,
   icono: Icono,
-  tono = 'brand',
+  tono = 'consulta',
   to,
   className = '',
 }) {
   const contenido = (
     <>
       <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-400">
-            {etiqueta}
+        <div className="min-w-0">
+          <p className="text-[11px] font-semibold text-tinta/55">{etiqueta}</p>
+          <p className="dato-clinico mt-1.5 text-2xl font-medium tracking-tight text-tinta">
+            {valor}
           </p>
-          <p className="mt-2 text-3xl font-extrabold tracking-tight text-ink-900">{valor}</p>
         </div>
         {Icono && (
           <span
-            className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ring-1 ring-inset ${TONOS[tono] || TONOS.brand}`}
+            className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ring-1 ring-inset ${
+              TONOS[tono] || TONOS.consulta
+            }`}
           >
-            <Icono size={19} strokeWidth={1.9} />
+            <Icono size={16} strokeWidth={1.9} />
           </span>
         )}
       </div>
-      <div className="mt-3 flex items-center justify-between gap-2">
-        {detalle ? (
-          <p className="text-xs font-medium text-ink-500">{detalle}</p>
-        ) : (
-          <span />
-        )}
-        {to && <ArrowUpRight size={15} className="text-ink-300" />}
+      <div className="mt-2 flex items-center justify-between gap-2">
+        {detalle ? <p className="text-[11px] font-medium text-tinta/55">{detalle}</p> : <span />}
+        {to && <ArrowUpRight size={14} className="text-tinta/35" />}
       </div>
     </>
   );
 
-  const clases = `card block p-4 sm:p-5 ${className}`;
+  const clases = `card block p-3.5 ${className}`;
 
   if (to) {
     return (

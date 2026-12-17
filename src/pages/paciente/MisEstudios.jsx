@@ -69,10 +69,10 @@ export default function MisEstudios() {
     <div className="space-y-5">
       <div>
         <p className="eyebrow">Mi historial</p>
-        <h1 className="mt-1 text-xl font-extrabold tracking-tight text-ink-900 sm:text-2xl">
+        <h1 className="mt-1 text-xl font-bold tracking-tight text-tinta sm:text-2xl">
           Mis estudios
         </h1>
-        <p className="mt-1 text-sm text-ink-500">
+        <p className="mt-1 text-sm text-tinta/60">
           Consultas, laboratorio e imagen que la unidad ha compartido con usted.
         </p>
       </div>
@@ -82,23 +82,23 @@ export default function MisEstudios() {
           etiqueta="Estudios disponibles"
           valor={estudios.length}
           icono={FileHeart}
-          tono="brand"
+          tono="imagen"
         />
         <StatCard
           etiqueta="Con resultados"
           valor={cargados}
           icono={CheckCircle2}
-          tono="violet"
+          tono="consulta"
         />
         <StatCard
           etiqueta="Pendientes"
           valor={pendientes}
           icono={Clock3}
-          tono="amber"
+          tono="laboratorio"
         />
       </div>
 
-      <div className="flex gap-1 overflow-x-auto rounded-2xl border border-slate-200/80 bg-white p-1">
+      <div className="flex gap-1 overflow-x-auto rounded-2xl border border-linea bg-white p-1">
         {FILTROS.map((item) => {
           const Icono = item.icono;
           const activo = filtro === item.clave;
@@ -115,8 +115,8 @@ export default function MisEstudios() {
               <Icono size={14} />
               {item.etiqueta}
               <span
-                className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
-                  activo ? 'bg-brand-100 text-brand-800' : 'bg-slate-100 text-ink-400'
+                className={`dato-clinico rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
+                  activo ? 'bg-carmesi/10 text-carmesi' : 'bg-linea/50 text-tinta/50'
                 }`}
               >
                 {conteo}
@@ -128,14 +128,14 @@ export default function MisEstudios() {
 
       <HistorialTimeline estudios={filtrados} />
 
-      <p className="flex items-start gap-2 rounded-xl bg-cream-100 px-4 py-3 text-[11px] leading-relaxed text-ink-500">
+      <p className="flex items-start gap-2 rounded-xl bg-linea/45 px-4 py-3 text-[11px] leading-relaxed text-tinta/60">
         <ShieldCheck size={14} className="mt-0.5 shrink-0" />
         Solo se muestran los estudios que su médico marcó como visibles. Si espera un
         resultado y no aparece, consulte en su próxima cita.
       </p>
 
       {filtrosVacios(filtro, estudios) && (
-        <p className="flex items-center gap-2 rounded-xl border border-dashed border-slate-200 px-4 py-3 text-xs text-ink-400">
+        <p className="flex items-center gap-2 rounded-xl border border-dashed border-linea px-4 py-3 text-xs text-tinta/50">
           <span>{configCategoria(filtro).etiqueta}</span>
           Aún no tiene estudios de esta categoría.
         </p>

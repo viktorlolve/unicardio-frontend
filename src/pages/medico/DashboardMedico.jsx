@@ -17,7 +17,6 @@ import { useAuth } from '../../hooks/useAuth.jsx';
 import { useFetch } from '../../hooks/useFetch.js';
 import { configEstadoCita } from '../../data/estados.js';
 import {
-  capitalizar,
   fechaLarga,
   fechaMedia,
   hora,
@@ -32,12 +31,19 @@ export default function DashboardMedico() {
 
   if (cargando && !datos) {
     return (
-      <div className="space-y-6">
-        <div className="space-y-2">
-          <div className="skeleton h-3 w-32" />
-          <div className="skeleton h-7 w-64" />
+      <div className="space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="space-y-1.5">
+            <div className="skeleton h-3 w-28" />
+            <div className="skeleton h-6 w-52" />
+          </div>
+          <div className="skeleton h-9 w-36 rounded-xl" />
         </div>
-        <div className="skeleton h-56 w-full rounded-3xl" />
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, indice) => (
+            <div key={indice} className="skeleton h-[86px] rounded-2xl" />
+          ))}
+        </div>
         <Cargando filas={4} />
       </div>
     );
@@ -55,173 +61,43 @@ export default function DashboardMedico() {
 
   const proximaCita = proximasCitas[0] ?? agendaHoy[0] ?? null;
   const nombre = nombreCorto(usuario?.nombre);
-  const tituloHero = esStaff ? 'Laboratorio clínico' : 'Tu agenda de hoy';
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="space-y-4">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="eyebrow">{fechaLarga(new Date())}</p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-ink-900 sm:text-[1.75rem]">
-            {saludo()}, {nombre}
+          <p className="text-[11px] font-medium text-tinta/50">{fechaLarga(new Date())}</p>
+          <h1 className="mt-0.5 text-xl font-bold tracking-tight text-tinta sm:text-2xl">
+            {esStaff ? 'Laboratorio clínico' : 'Resumen de la unidad'} · {saludo()}, {nombre}
           </h1>
-          <p className="mt-1 text-sm text-ink-500">
+          <p className="mt-0.5 text-xs text-tinta/55">
             {esStaff
-              ? 'Este es el movimiento del laboratorio y de la agenda de la unidad.'
-              : 'Este es el pulso de la unidad y lo que requiere tu atención hoy.'}
+              ? 'Movimiento del laboratorio y de la agenda de la unidad.'
+              : 'Pulso de la unidad y lo que requiere tu atención hoy.'}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Link to="/medico/agenda" className="btn-secondary">
-            <CalendarDays size={16} />
+          <Link to="/medico/agenda" className="btn-secondary btn-sm">
+            <CalendarDays size={15} />
             Ver agenda
           </Link>
           <Link
             to={esStaff ? '/medico/laboratorio' : '/medico/pacientes'}
-            className="btn-primary"
+            className="btn-primary btn-sm"
           >
             {esStaff ? 'Ir al laboratorio' : 'Ver pacientes'}
-            <ArrowRight size={16} />
+            <ArrowRight size={15} />
           </Link>
         </div>
       </header>
 
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-900 via-brand-900 to-brand-950 p-6 text-white shadow-xl shadow-brand-950/15 sm:p-8">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand-400/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-28 left-1/3 h-64 w-64 rounded-full bg-coral-500/10 blur-3xl" />
-        <div className="pointer-events-none absolute inset-0 opacity-[0.06] [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] [background-size:44px_44px]" />
-
-        <div className="relative grid gap-8 lg:grid-cols-[1.25fr_1fr] lg:items-center">
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.07] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-brand-100/80">
-              <span className="h-1.5 w-1.5 rounded-full bg-coral-400" />
-              {esStaff ? 'Bioanálisis · Sede Principal' : 'Portal médico · Sede Principal'}
-            </span>
-
-            <h2 className="mt-4 text-2xl font-extrabold tracking-tight sm:text-3xl">
-              {tituloHero}
-            </h2>
-            <p className="mt-2 max-w-md text-sm leading-relaxed text-brand-100/60">
-              {esStaff
-                ? `Hay ${kpis.examenesPendientes ?? 0} examen(es) pendiente(s) de carga y ${kpis.citasHoy ?? 0} cita(s) programada(s) para hoy.`
-                : `Tienes ${kpis.citasHoy ?? 0} cita(s) para hoy y ${kpis.citasPorConfirmar ?? 0} por confirmar.`}
-            </p>
-
-            <div className="mt-6 flex flex-wrap items-end gap-x-8 gap-y-4">
-              <div>
-                <p className="text-5xl font-extrabold leading-none tracking-tight">
-                  {String(kpis.citasHoy ?? 0).padStart(2, '0')}
-                </p>
-                <p className="mt-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-100/50">
-                  Citas hoy
-                </p>
-              </div>
-              <div className="h-10 w-px bg-white/10" />
-              <div>
-                <p className="text-5xl font-extrabold leading-none tracking-tight text-brand-300">
-                  {String(kpis.citasPorConfirmar ?? 0).padStart(2, '0')}
-                </p>
-                <p className="mt-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-100/50">
-                  Por confirmar
-                </p>
-              </div>
-            </div>
-
-            {proximaCita ? (
-              <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[0.06] p-4 backdrop-blur sm:flex-row sm:items-center">
-                <div className="flex items-center gap-3">
-                  <Avatar nombre={proximaCita.paciente?.nombre} tamano="sm" className="ring-brand-900" />
-                  <div className="min-w-0">
-                    <p className="text-[10px] font-bold uppercase tracking-wide text-brand-100/45">
-                      Próxima cita
-                    </p>
-                    <p className="truncate text-sm font-extrabold">
-                      {proximaCita.paciente?.nombre}
-                    </p>
-                  </div>
-                </div>
-                <div className="sm:ml-auto sm:text-right">
-                  <p className="text-sm font-extrabold">
-                    {fechaMedia(proximaCita.fecha_hora)} · {hora(proximaCita.fecha_hora)}
-                  </p>
-                  <p className="mt-0.5 truncate text-[11px] text-brand-100/55">
-                    {truncar(proximaCita.motivo_consulta || 'Consulta cardiológica', 46)}
-                  </p>
-                </div>
-                <Link
-                  to="/medico/agenda"
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white transition hover:bg-white/20"
-                  aria-label="Ver agenda"
-                >
-                  <ArrowRight size={16} />
-                </Link>
-              </div>
-            ) : (
-              <p className="mt-6 rounded-2xl border border-white/10 bg-white/[0.05] px-4 py-3 text-xs text-brand-100/60">
-                No hay más citas programadas. La agenda está disponible para nuevos
-                apartados.
-              </p>
-            )}
-          </div>
-
-          <div className="rounded-2xl border border-white/10 bg-white/[0.05] p-4 backdrop-blur">
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-100/45">
-                Movimiento de hoy
-              </p>
-              <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-brand-100/70">
-                {agendaHoy.length} citas
-              </span>
-            </div>
-            <div className="mt-3 space-y-1.5">
-              {agendaHoy.slice(0, 4).map((cita) => {
-                const config = configEstadoCita(cita.estado);
-                return (
-                  <div
-                    key={cita.id}
-                    className="flex items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-white/[0.05]"
-                  >
-                    <span className="w-11 shrink-0 text-xs font-extrabold text-brand-200">
-                      {hora(cita.fecha_hora)}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-bold text-white">
-                        {cita.paciente?.nombre || 'Bloque'}
-                      </p>
-                      <p className="truncate text-[10px] text-brand-100/45">
-                        {truncar(cita.motivo_consulta || 'Consulta', 34)}
-                      </p>
-                    </div>
-                    <Badge {...config} className="hidden px-2 py-0.5 text-[9px] sm:inline-flex" />
-                  </div>
-                );
-              })}
-              {agendaHoy.length === 0 && (
-                <p className="rounded-xl border border-dashed border-white/10 px-3 py-6 text-center text-xs text-brand-100/45">
-                  Sin citas registradas para hoy.
-                </p>
-              )}
-            </div>
-            {agendaHoy.length > 4 && (
-              <Link
-                to="/medico/agenda"
-                className="mt-3 flex items-center justify-center gap-1.5 rounded-xl bg-white/[0.06] px-3 py-2 text-[11px] font-bold text-brand-100/70 transition hover:bg-white/10 hover:text-white"
-              >
-                Ver las {agendaHoy.length} citas
-                <ChevronRight size={13} />
-              </Link>
-            )}
-          </div>
-        </div>
-      </section>
-
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 xl:grid-cols-4">
         <StatCard
           etiqueta="Citas hoy"
           valor={kpis.citasHoy ?? 0}
           detalle={`${kpis.citasPorConfirmar ?? 0} pendientes de confirmar`}
           icono={CalendarDays}
-          tono="brand"
+          tono="consulta"
           to="/medico/agenda"
         />
         <StatCard
@@ -229,7 +105,7 @@ export default function DashboardMedico() {
           valor={kpis.examenesPendientes ?? 0}
           detalle="Exámenes por cargar"
           icono={FlaskConical}
-          tono="coral"
+          tono="laboratorio"
           to="/medico/laboratorio"
         />
         <StatCard
@@ -237,7 +113,7 @@ export default function DashboardMedico() {
           valor={kpis.pacientes ?? 0}
           detalle="En seguimiento activo"
           icono={Users}
-          tono="sky"
+          tono="imagen"
           to="/medico/pacientes"
         />
         {esStaff ? (
@@ -246,7 +122,7 @@ export default function DashboardMedico() {
             valor={kpis.citasPorConfirmar ?? 0}
             detalle="Citas apartadas"
             icono={Clock3}
-            tono="amber"
+            tono="otro"
             to="/medico/agenda"
           />
         ) : (
@@ -255,130 +131,204 @@ export default function DashboardMedico() {
             valor={kpis.mensajesSinLeer ?? 0}
             detalle="Sin leer"
             icono={MessageCircle}
-            tono="amber"
+            tono="otro"
             to="/medico/chat"
           />
         )}
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-[1.4fr_1fr]">
+      <div className="grid gap-3 xl:grid-cols-[1.35fr_1fr]">
         <section className="card overflow-hidden">
-          <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
-            <div>
-              <h2 className="text-sm font-extrabold text-ink-900">Próximas citas</h2>
-              <p className="mt-0.5 text-[11px] text-ink-400">Confirmaciones y seguimiento</p>
+          <div className="flex items-center justify-between gap-3 border-b border-linea/70 px-4 py-2.5">
+            <div className="flex items-baseline gap-2">
+              <h2 className="text-sm font-semibold text-tinta">Agenda de hoy</h2>
+              <span className="dato-clinico text-[11px] text-tinta/45">{agendaHoy.length} citas</span>
             </div>
             <Link
               to="/medico/agenda"
-              className="inline-flex items-center gap-1 text-xs font-bold text-brand-700 hover:text-brand-900"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-carmesi hover:text-carmesi-oscuro"
             >
-              Ver agenda
-              <ChevronRight size={14} />
+              Abrir agenda
+              <ChevronRight size={13} />
             </Link>
           </div>
 
-          <div className="divide-y divide-slate-50">
-            {proximasCitas.slice(0, 5).map((cita) => {
-              const config = configEstadoCita(cita.estado);
-              return (
-                <Link
-                  key={cita.id}
-                  to={cita.paciente?.id ? `/medico/pacientes/${cita.paciente.id}` : '/medico/agenda'}
-                  className="flex items-center gap-3 px-4 py-3.5 transition hover:bg-cream-50 sm:px-5"
-                >
-                  <div className="w-12 shrink-0 text-right">
-                    <p className="text-sm font-extrabold text-ink-900">{hora(cita.fecha_hora)}</p>
-                    <p className="text-[10px] font-semibold text-ink-400">
-                      {fechaMedia(cita.fecha_hora)}
-                    </p>
-                  </div>
-                  <Avatar nombre={cita.paciente?.nombre} tamano="sm" />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-bold text-ink-900">
-                      {cita.paciente?.nombre}
-                    </p>
-                    <p className="truncate text-[11px] text-ink-400">
-                      {truncar(cita.motivo_consulta || 'Consulta cardiológica', 52)}
-                    </p>
-                  </div>
-                  <Badge {...config} className="hidden sm:inline-flex" />
-                  <ChevronRight size={16} className="shrink-0 text-slate-300" />
-                </Link>
-              );
-            })}
-
-            {proximasCitas.length === 0 && (
-              <EmptyState
-                icono={CalendarDays}
-                titulo="No hay próximas citas"
-                descripcion="Cuando un paciente aparte un horario aparecerá aquí."
-                compacto
-              />
-            )}
-          </div>
-        </section>
-
-        <section className="card overflow-hidden">
-          <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
-            <div>
-              <h2 className="text-sm font-extrabold text-ink-900">Laboratorio pendiente</h2>
-              <p className="mt-0.5 text-[11px] text-ink-400">Resultados por cargar</p>
-            </div>
-            <Link
-              to="/medico/laboratorio"
-              className="inline-flex items-center gap-1 text-xs font-bold text-brand-700 hover:text-brand-900"
-            >
-              Abrir
-              <ChevronRight size={14} />
-            </Link>
-          </div>
-
-          <div className="divide-y divide-slate-50">
-            {examenesPendientes.slice(0, 5).map((examen) => (
-              <Link
-                key={examen.id}
-                to="/medico/laboratorio"
-                className="flex items-center gap-3 px-4 py-3.5 transition hover:bg-cream-50 sm:px-5"
-              >
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-coral-50 text-coral-600 ring-1 ring-inset ring-coral-100">
-                  <FlaskConical size={16} />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-bold text-ink-900">
-                    {examen.examen?.nombre}
-                  </p>
-                  <p className="truncate text-[11px] text-ink-400">
-                    {examen.paciente?.nombre} · {fechaMedia(examen.fecha)}
+          {proximaCita && (
+            <div className="flex flex-col gap-2 border-b border-linea/70 bg-papel px-4 py-2.5 sm:flex-row sm:items-center">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <Avatar nombre={proximaCita.paciente?.nombre} tamano="sm" />
+                <div className="min-w-0">
+                  <p className="text-[10px] font-medium text-tinta/50">Próxima cita</p>
+                  <p className="truncate text-xs font-semibold text-tinta">
+                    {proximaCita.paciente?.nombre}
                   </p>
                 </div>
-                <ChevronRight size={16} className="shrink-0 text-slate-300" />
-              </Link>
-            ))}
+              </div>
+              <div className="sm:ml-auto sm:text-right">
+                <p className="text-xs font-semibold tabular-nums text-tinta">
+                  {fechaMedia(proximaCita.fecha_hora)} · {hora(proximaCita.fecha_hora)}
+                </p>
+                <p className="truncate text-[11px] text-tinta/55">
+                  {truncar(proximaCita.motivo_consulta || 'Consulta cardiológica', 46)}
+                </p>
+              </div>
+            </div>
+          )}
 
-            {examenesPendientes.length === 0 && (
-              <EmptyState
-                icono={FlaskConical}
-                titulo="Laboratorio al día"
-                descripcion="No hay exámenes pendientes de carga."
-                compacto
-              />
+          <div className="divide-y divide-linea/60">
+            {agendaHoy.slice(0, 8).map((cita) => {
+              const config = configEstadoCita(cita.estado);
+              return (
+                <div
+                  key={cita.id}
+                  className="flex items-center gap-3 px-4 py-2 transition hover:bg-papel"
+                >
+                  <span className="dato-clinico w-12 shrink-0 text-xs font-medium text-tinta/70">
+                    {hora(cita.fecha_hora)}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-xs font-semibold text-tinta">
+                      {cita.paciente?.nombre || 'Bloque'}
+                    </p>
+                    <p className="truncate text-[11px] text-tinta/50">
+                      {truncar(cita.motivo_consulta || 'Consulta', 44)}
+                    </p>
+                  </div>
+                  <Badge {...config} className="hidden px-2 py-0.5 text-[10px] sm:inline-flex" />
+                </div>
+              );
+            })}
+            {agendaHoy.length === 0 && (
+              <p className="px-4 py-8 text-center text-xs text-tinta/50">
+                Sin citas registradas para hoy.
+              </p>
             )}
           </div>
+          {agendaHoy.length > 8 && (
+            <Link
+              to="/medico/agenda"
+              className="flex items-center justify-center gap-1 border-t border-linea/70 px-3 py-2 text-[11px] font-semibold text-carmesi hover:bg-papel"
+            >
+              Ver las {agendaHoy.length} citas de hoy
+              <ChevronRight size={13} />
+            </Link>
+          )}
         </section>
+
+        <div className="space-y-3">
+          <section className="card overflow-hidden">
+            <div className="flex items-center justify-between gap-3 border-b border-linea/70 px-4 py-2.5">
+              <div className="flex items-baseline gap-2">
+                <h2 className="text-sm font-semibold text-tinta">Laboratorio pendiente</h2>
+                <span className="dato-clinico text-[11px] text-tinta/45">
+                  {examenesPendientes.length}
+                </span>
+              </div>
+              <Link
+                to="/medico/laboratorio"
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-carmesi hover:text-carmesi-oscuro"
+              >
+                Abrir
+                <ChevronRight size={13} />
+              </Link>
+            </div>
+
+            <div className="divide-y divide-linea/60">
+              {examenesPendientes.slice(0, 5).map((examen) => (
+                <Link
+                  key={examen.id}
+                  to="/medico/laboratorio"
+                  className="flex items-center gap-3 border-l-4 border-l-cat-laboratorio px-4 py-2 transition hover:bg-papel"
+                >
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-cat-laboratorio-bg text-cat-laboratorio">
+                    <FlaskConical size={14} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-xs font-semibold text-tinta">
+                      {examen.examen?.nombre}
+                    </p>
+                    <p className="truncate text-[11px] text-tinta/50">
+                      {examen.paciente?.nombre} · {fechaMedia(examen.fecha)}
+                    </p>
+                  </div>
+                  <ChevronRight size={14} className="shrink-0 text-tinta/25" />
+                </Link>
+              ))}
+
+              {examenesPendientes.length === 0 && (
+                <EmptyState
+                  icono={FlaskConical}
+                  titulo="Laboratorio al día"
+                  descripcion="No hay exámenes pendientes de carga."
+                  compacto
+                />
+              )}
+            </div>
+          </section>
+
+          <section className="card overflow-hidden">
+            <div className="flex items-center justify-between gap-3 border-b border-linea/70 px-4 py-2.5">
+              <h2 className="text-sm font-semibold text-tinta">Próximas citas</h2>
+              <Link
+                to="/medico/agenda"
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-carmesi hover:text-carmesi-oscuro"
+              >
+                Ver agenda
+                <ChevronRight size={13} />
+              </Link>
+            </div>
+
+            <div className="divide-y divide-linea/60">
+              {proximasCitas.slice(0, 4).map((cita) => {
+                const config = configEstadoCita(cita.estado);
+                return (
+                  <Link
+                    key={cita.id}
+                    to={cita.paciente?.id ? `/medico/pacientes/${cita.paciente.id}` : '/medico/agenda'}
+                    className="flex items-center gap-2.5 px-4 py-2 transition hover:bg-papel"
+                  >
+                    <span className="dato-clinico w-11 shrink-0 text-xs font-medium text-tinta/75">
+                      {hora(cita.fecha_hora)}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-semibold text-tinta">
+                        {cita.paciente?.nombre}
+                      </p>
+                      <p className="truncate text-[10px] text-tinta/50">
+                        {fechaMedia(cita.fecha_hora)} ·{' '}
+                        {truncar(cita.motivo_consulta || 'Consulta cardiológica', 34)}
+                      </p>
+                    </div>
+                    <Badge {...config} className="hidden px-2 py-0.5 text-[10px] sm:inline-flex" />
+                  </Link>
+                );
+              })}
+
+              {proximasCitas.length === 0 && (
+                <EmptyState
+                  icono={CalendarDays}
+                  titulo="No hay próximas citas"
+                  descripcion="Cuando un paciente aparte un horario aparecerá aquí."
+                  compacto
+                />
+              )}
+            </div>
+          </section>
+        </div>
       </div>
 
       <section className="card overflow-hidden">
-        <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
-          <div>
-            <h2 className="text-sm font-extrabold text-ink-900">Pacientes recientes</h2>
-            <p className="mt-0.5 text-[11px] text-ink-400">Últimas actualizaciones de expedientes</p>
+        <div className="flex items-center justify-between gap-3 border-b border-linea/70 px-4 py-2.5">
+          <div className="flex items-baseline gap-2">
+            <h2 className="text-sm font-semibold text-tinta">Pacientes recientes</h2>
+            <span className="text-[11px] text-tinta/45">Últimas actualizaciones de expedientes</span>
           </div>
           <Link
             to="/medico/pacientes"
-            className="inline-flex items-center gap-1 text-xs font-bold text-brand-700 hover:text-brand-900"
+            className="inline-flex items-center gap-1 text-[11px] font-semibold text-carmesi hover:text-carmesi-oscuro"
           >
             Ver todos
-            <ChevronRight size={14} />
+            <ChevronRight size={13} />
           </Link>
         </div>
 
@@ -387,7 +337,7 @@ export default function DashboardMedico() {
             <thead>
               <tr>
                 <th>Paciente</th>
-                <th>Edad</th>
+                <th className="text-right">Edad</th>
                 <th>Médico tratante</th>
                 <th>Tratamiento</th>
                 <th>Próxima cita</th>
@@ -395,56 +345,56 @@ export default function DashboardMedico() {
               </tr>
             </thead>
             <tbody>
-              {pacientesRecientes.map((paciente) => (
+              {pacientesRecientes.slice(0, 8).map((paciente) => (
                 <tr key={paciente.id}>
-                  <td>
+                  <td className="py-2.5">
                     <Link
                       to={`/medico/pacientes/${paciente.id}`}
                       className="flex items-center gap-2.5"
                     >
                       <Avatar nombre={paciente.nombre} tamano="sm" />
                       <span className="min-w-0">
-                        <span className="block truncate text-sm font-bold text-ink-900">
+                        <span className="block truncate text-xs font-semibold text-tinta">
                           {paciente.nombre}
                         </span>
-                        <span className="block truncate text-[11px] text-ink-400">
+                        <span className="block truncate text-[11px] text-tinta/50">
                           {paciente.email}
                         </span>
                       </span>
                     </Link>
                   </td>
-                  <td className="text-sm font-semibold text-ink-500">
+                  <td className="dato-clinico py-2.5 text-right text-xs font-medium text-tinta/65">
                     {paciente.edad ?? '—'}
                   </td>
-                  <td className="text-sm text-ink-500">
+                  <td className="py-2.5 text-xs text-tinta/60">
                     {paciente.medico_tratante?.nombre ?? '—'}
                   </td>
-                  <td>
+                  <td className="py-2.5">
                     {paciente.tratamiento_activo ? (
-                      <span className="inline-flex max-w-[210px] items-center gap-1.5 rounded-lg bg-emerald-50 px-2 py-1 text-[11px] font-bold text-emerald-700">
-                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
+                      <span className="inline-flex max-w-[210px] items-center gap-1.5 rounded-lg bg-cat-imagen-bg px-2 py-0.5 text-[11px] font-medium text-cat-imagen">
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-cat-imagen" />
                         <span className="truncate">
                           {paciente.tratamiento_activo.nombre_tratamiento}
                         </span>
                       </span>
                     ) : (
-                      <span className="text-xs text-ink-400">Sin tratamiento activo</span>
+                      <span className="text-[11px] text-tinta/45">Sin tratamiento activo</span>
                     )}
                   </td>
-                  <td className="text-sm font-medium text-ink-500">
+                  <td className="py-2.5 text-xs font-medium tabular-nums text-tinta/60">
                     {paciente.proxima_cita
                       ? `${fechaMedia(paciente.proxima_cita.fecha_hora)} · ${hora(
                           paciente.proxima_cita.fecha_hora
                         )}`
                       : '—'}
                   </td>
-                  <td className="text-right">
+                  <td className="py-2.5 text-right">
                     <Link
                       to={`/medico/pacientes/${paciente.id}`}
-                      className="btn-icon h-8 w-8"
+                      className="btn-icon h-7 w-7"
                       aria-label={`Abrir expediente de ${paciente.nombre}`}
                     >
-                      <ChevronRight size={16} />
+                      <ChevronRight size={15} />
                     </Link>
                   </td>
                 </tr>
@@ -453,22 +403,22 @@ export default function DashboardMedico() {
           </table>
         </div>
 
-        <div className="divide-y divide-slate-50 md:hidden">
-          {pacientesRecientes.map((paciente) => (
+        <div className="divide-y divide-linea/60 md:hidden">
+          {pacientesRecientes.slice(0, 6).map((paciente) => (
             <Link
               key={paciente.id}
               to={`/medico/pacientes/${paciente.id}`}
-              className="flex items-center gap-3 px-4 py-3.5 transition hover:bg-cream-50"
+              className="flex items-center gap-3 px-4 py-2.5 transition hover:bg-papel"
             >
               <Avatar nombre={paciente.nombre} tamano="sm" />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold text-ink-900">{paciente.nombre}</p>
-                <p className="truncate text-[11px] text-ink-400">
+                <p className="truncate text-xs font-semibold text-tinta">{paciente.nombre}</p>
+                <p className="truncate text-[11px] text-tinta/50">
                   {paciente.edad ? `${paciente.edad} años` : 'Edad no registrada'} ·{' '}
                   {paciente.tratamiento_activo ? 'En tratamiento' : 'Sin tratamiento'}
                 </p>
               </div>
-              <ChevronRight size={16} className="text-slate-300" />
+              <ChevronRight size={15} className="text-tinta/25" />
             </Link>
           ))}
         </div>
@@ -482,10 +432,6 @@ export default function DashboardMedico() {
           />
         )}
       </section>
-
-      <p className="pb-2 text-center text-[10px] font-medium uppercase tracking-[0.16em] text-ink-400">
-        {capitalizar(usuario?.cargo || 'Portal médico')} · UnicardioHA
-      </p>
     </div>
   );
 }

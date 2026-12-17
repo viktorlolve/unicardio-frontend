@@ -77,10 +77,10 @@ export default function Agenda() {
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="eyebrow">Agenda médica</p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-ink-900">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-tinta">
             Citas y confirmaciones
           </h1>
-          <p className="mt-1 text-sm text-ink-500">
+          <p className="mt-1 text-sm text-tinta/60">
             {esStaff
               ? 'Confirme apartados, registre asistencias y controle el movimiento del día.'
               : 'Su agenda de consultas, con confirmaciones y seguimiento en tiempo real.'}
@@ -98,23 +98,23 @@ export default function Agenda() {
             <button
               type="button"
               onClick={() => setFecha((actual) => sumarDiasISO(actual, -1))}
-              className="btn-icon border border-slate-200"
+              className="btn-icon border border-linea"
               aria-label="Día anterior"
             >
               <ChevronLeft size={18} />
             </button>
             <div className="min-w-0 flex-1 text-center lg:min-w-[220px]">
-              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-brand-600">
+              <p className="text-[11px] font-medium text-carmesi">
                 {fecha === hoyISO() ? 'Hoy' : 'Fecha seleccionada'}
               </p>
-              <p className="truncate text-sm font-extrabold text-ink-900">
+              <p className="truncate text-sm font-semibold text-tinta">
                 {fechaCalendario(fecha)}
               </p>
             </div>
             <button
               type="button"
               onClick={() => setFecha((actual) => sumarDiasISO(actual, 1))}
-              className="btn-icon border border-slate-200"
+              className="btn-icon border border-linea"
               aria-label="Día siguiente"
             >
               <ChevronRight size={18} />
@@ -160,21 +160,21 @@ export default function Agenda() {
 
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         {[
-          { clave: 'total', etiqueta: 'Total del día', clase: 'text-ink-900' },
-          { clave: 'apartada', etiqueta: 'Por confirmar', clase: 'text-amber-600' },
-          { clave: 'confirmada', etiqueta: 'Confirmadas', clase: 'text-emerald-600' },
-          { clave: 'completada', etiqueta: 'Completadas', clase: 'text-teal-600' },
+          { clave: 'total', etiqueta: 'Total del día', clase: 'text-tinta' },
+          { clave: 'apartada', etiqueta: 'Por confirmar', clase: 'text-cat-laboratorio' },
+          { clave: 'confirmada', etiqueta: 'Confirmadas', clase: 'text-cat-imagen' },
+          { clave: 'completada', etiqueta: 'Completadas', clase: 'text-cat-consulta' },
         ].map((item) => {
           const config = configEstadoCita(item.clave);
           return (
             <div key={item.clave} className="card px-4 py-3">
-              <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-ink-400">
+              <p className="flex items-center gap-1.5 text-[11px] font-medium text-tinta/55">
                 {item.clave !== 'total' && (
                   <span className={`h-1.5 w-1.5 rounded-full ${config.punto}`} />
                 )}
                 {item.etiqueta}
               </p>
-              <p className={`mt-1 text-2xl font-extrabold ${item.clase}`}>
+              <p className={`dato-clinico mt-1 text-2xl font-medium ${item.clase}`}>
                 {item.clave === 'total' ? resumen.total ?? 0 : resumen[item.clave] ?? 0}
               </p>
             </div>
@@ -189,10 +189,10 @@ export default function Agenda() {
       {datos && (
         <section className="space-y-3">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-sm font-extrabold text-ink-900">
+            <h2 className="text-sm font-semibold text-tinta">
               Movimiento de {fecha === hoyISO() ? 'hoy' : 'la fecha'}
             </h2>
-            {cargando && <Loader2 size={16} className="animate-spin text-brand-500" />}
+            {cargando && <Loader2 size={16} className="animate-spin text-carmesi/70" />}
           </div>
 
           {citas.length === 0 ? (
@@ -214,11 +214,11 @@ export default function Agenda() {
                   <article key={cita.id} className="card overflow-hidden">
                     <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
                       <div className="flex items-start gap-3 sm:w-44 sm:shrink-0">
-                        <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-cream-100">
-                          <span className="text-base font-extrabold leading-none text-ink-900">
+                        <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-papel ring-1 ring-linea">
+                          <span className="dato-clinico text-base font-medium leading-none text-tinta">
                             {hora(cita.fecha_hora)}
                           </span>
-                          <span className="mt-1 text-[9px] font-bold uppercase tracking-wide text-ink-400">
+                          <span className="mt-1 text-[10px] font-medium text-tinta/50">
                             {cita.duracion_minutos} min
                           </span>
                         </div>
@@ -234,12 +234,12 @@ export default function Agenda() {
                             {cita.paciente?.id ? (
                               <Link
                                 to={`/medico/pacientes/${cita.paciente.id}`}
-                                className="truncate text-sm font-extrabold text-ink-900 hover:text-brand-700"
+                                className="truncate text-sm font-semibold text-tinta hover:text-carmesi"
                               >
                                 {cita.paciente.nombre}
                               </Link>
                             ) : (
-                              <span className="text-sm font-extrabold text-ink-900">
+                              <span className="text-sm font-semibold text-tinta">
                                 Bloque sin paciente
                               </span>
                             )}
@@ -247,10 +247,10 @@ export default function Agenda() {
                               <Badge {...config} />
                             </span>
                           </div>
-                          <p className="mt-0.5 truncate text-xs font-medium text-ink-500">
+                          <p className="mt-0.5 truncate text-xs font-medium text-tinta/60">
                             {cita.motivo_consulta || 'Consulta cardiológica'}
                           </p>
-                          <p className="mt-0.5 flex items-center gap-1 truncate text-[10px] text-ink-400">
+                          <p className="mt-0.5 flex items-center gap-1 truncate text-[10px] text-tinta/50">
                             <MapPin size={11} />
                             {cita.sede?.nombre || 'Sede Principal'} ·{' '}
                             {nombreCorto(cita.medico?.nombre || '')}
@@ -319,7 +319,7 @@ export default function Agenda() {
                         )}
 
                         {!activa && !cita.paciente?.id && (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-ink-400">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-tinta/50">
                             <Clock3 size={12} />
                             Sin acciones pendientes
                           </span>
@@ -334,7 +334,7 @@ export default function Agenda() {
         </section>
       )}
 
-      <p className="rounded-xl bg-cream-100 px-4 py-3 text-[11px] leading-relaxed text-ink-500">
+      <p className="rounded-xl bg-linea/45 px-4 py-3 text-[11px] leading-relaxed text-tinta/60">
         Las citas apartadas por un paciente se liberan automáticamente si no se confirman
         dentro del tiempo de reserva. Los horarios se muestran en hora de Venezuela.
       </p>
@@ -348,13 +348,13 @@ export default function Agenda() {
         descripcion={
           cancelando
             ? `Se cancelará la cita de ${cancelando.paciente?.nombre} del ${fechaCalendario(
-                fechaInput(cancelando.fecha_hora)
-              )} a las ${hora(cancelando.fecha_hora)}.`
+ fechaInput(cancelando.fecha_hora)
+ )} a las ${hora(cancelando.fecha_hora)}.`
             : ''
         }
       >
         <div className="space-y-4">
-          <div className="rounded-xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-800 ring-1 ring-amber-100">
+          <div className="rounded-xl bg-papel px-4 py-3 text-xs leading-relaxed text-tinta/65 ring-1 ring-inset ring-linea">
             El bloque volverá a quedar disponible para otros pacientes. Esta acción no se
             puede deshacer.
           </div>
@@ -370,7 +370,7 @@ export default function Agenda() {
             <button
               type="button"
               onClick={() => ejecutar(cancelando, 'cancelar')}
-              className="btn-coral"
+              className="btn-danger"
               disabled={Boolean(accionando)}
             >
               {cancelando && ocupado(cancelando, 'cancelar') ? (

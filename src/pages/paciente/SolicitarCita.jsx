@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  AlertTriangle,
   CalendarDays,
   CalendarPlus,
   CheckCircle2,
@@ -145,62 +144,67 @@ export default function SolicitarCita() {
     const cita = resultado.cita;
     return (
       <div className="mx-auto max-w-2xl space-y-4">
-        <section className="card overflow-hidden">
-          <div className="relative bg-gradient-to-br from-brand-900 via-brand-900 to-brand-950 px-6 py-8 text-center text-white">
-            <div className="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full bg-brand-400/20 blur-3xl" />
-            <span className="relative mx-auto grid h-14 w-14 place-items-center rounded-full bg-emerald-400/20 text-emerald-300 ring-1 ring-inset ring-emerald-300/30">
-              <CheckCircle2 size={28} />
+        <section className="card overflow-hidden border-l-4 border-l-cat-consulta">
+          <div className="px-6 pt-8 text-center sm:px-8">
+            <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-cat-consulta-bg text-cat-consulta ring-1 ring-inset ring-cat-consulta/15">
+              <CheckCircle2 size={24} />
             </span>
-            <h1 className="relative mt-4 text-2xl font-extrabold tracking-tight">
+            <h1 className="mt-4 text-2xl font-bold tracking-tight text-tinta">
               Horario apartado
             </h1>
-            <p className="relative mx-auto mt-2 max-w-md text-sm leading-relaxed text-brand-100/70">
+            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-tinta/60">
               {resultado.mensaje ||
                 'Tu horario quedó reservado. El equipo de la unidad confirmará la cita.'}
             </p>
           </div>
 
-          <div className="space-y-4 p-5 sm:p-6">
-            <div className="flex items-start gap-4 rounded-2xl bg-cream-50 p-4 ring-1 ring-slate-100">
-              <div className="w-16 shrink-0 rounded-2xl bg-white py-2.5 text-center ring-1 ring-slate-200">
-                <p className="text-[9px] font-bold uppercase tracking-wide text-ink-400">
+          <div className="space-y-4 p-6 sm:p-8">
+            <div className="flex items-start gap-4 rounded-2xl bg-papel p-4 ring-1 ring-linea">
+              <div className="w-16 shrink-0 rounded-2xl bg-white py-2.5 text-center ring-1 ring-linea">
+                <p className="text-[10px] font-medium text-tinta/50">
                   {diaSemanaYMD(fechaInput(cita.fecha_hora))}
                 </p>
-                <p className="text-2xl font-extrabold leading-none text-ink-900">
+                <p className="mt-0.5 text-2xl font-semibold leading-none text-tinta">
                   {diaNumeroYMD(fechaInput(cita.fecha_hora))}
                 </p>
-                <p className="mt-0.5 text-[9px] font-bold uppercase text-ink-400">
+                <p className="mt-1 text-[10px] font-medium text-tinta/50">
                   {mesCortoYMD(fechaInput(cita.fecha_hora))}
                 </p>
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-lg font-extrabold text-ink-900">
+                <p className="text-lg font-semibold tabular-nums text-tinta">
                   {hora(cita.fecha_hora)}
-                  <span className="ml-1.5 text-xs font-semibold text-ink-400">
+                  <span className="ml-1.5 text-xs font-medium text-tinta/50">
                     · {cita.duracion_minutos} min
                   </span>
                 </p>
-                <p className="mt-0.5 text-sm font-semibold text-ink-700">
+                <p className="mt-0.5 text-sm font-medium text-tinta/80">
                   {cita.motivo_consulta || 'Consulta cardiológica'}
                 </p>
-                <p className="mt-1 flex items-center gap-1 text-[11px] text-ink-400">
+                <p className="mt-1 flex items-center gap-1 text-[11px] text-tinta/50">
                   <Stethoscope size={12} />
                   {cita.medico?.nombre}
                 </p>
-                <p className="mt-0.5 flex items-center gap-1 text-[11px] text-ink-400">
+                <p className="mt-0.5 flex items-center gap-1 text-[11px] text-tinta/50">
                   <MapPin size={12} />
                   {cita.sede?.nombre || 'Sede Principal'}
                 </p>
               </div>
             </div>
 
-            <div className="rounded-xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-800 ring-1 ring-amber-100">
-              <p className="font-bold">Reserva temporal</p>
+            <div className="rounded-xl bg-papel px-4 py-3 text-xs leading-relaxed text-tinta/65 ring-1 ring-inset ring-linea">
+              <p className="font-semibold text-tinta">Reserva temporal</p>
               <p className="mt-0.5">
                 El horario se mantiene reservado hasta las{' '}
-                <strong>{hora(resultado.hold_expira_en)}</strong> del{' '}
-                <strong>{fechaMedia(resultado.hold_expira_en)}</strong>. La cita quedará
-                confirmada cuando el equipo la valide; puedes revisar el estado en “Mis citas”.
+                <strong className="font-semibold text-tinta">
+                  {hora(resultado.hold_expira_en)}
+                </strong>{' '}
+                del{' '}
+                <strong className="font-semibold text-tinta">
+                  {fechaMedia(resultado.hold_expira_en)}
+                </strong>
+                . La cita quedará confirmada cuando el equipo la valide; puedes revisar el
+                estado en “Mis citas”.
               </p>
             </div>
 
@@ -227,10 +231,10 @@ export default function SolicitarCita() {
     <div className="space-y-5">
       <header>
         <p className="eyebrow">Agenda del paciente</p>
-        <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-ink-900">
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-tinta">
           Solicitar una cita
         </h1>
-        <p className="mt-1 max-w-2xl text-sm text-ink-500">
+        <p className="mt-1 max-w-2xl text-sm text-tinta/60">
           Elige el día y la hora que prefieras. El horario quedará apartado mientras el equipo
           de la unidad confirma tu consulta.
         </p>
@@ -265,8 +269,8 @@ export default function SolicitarCita() {
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="min-w-0 space-y-4">
             <section className="card p-3 sm:p-4">
-              <div className="flex items-center gap-2 text-xs font-bold text-ink-500">
-                <CalendarDays size={15} className="text-brand-600" />
+              <div className="flex items-center gap-2 text-xs font-bold text-tinta/60">
+                <CalendarDays size={15} className="text-carmesi" />
                 Días con disponibilidad
               </div>
               <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
@@ -279,24 +283,24 @@ export default function SolicitarCita() {
                       onClick={() => cambiarFecha(dia)}
                       className={`flex w-16 shrink-0 flex-col items-center rounded-xl px-2 py-2.5 ring-1 ring-inset transition ${
                         activo
-                          ? 'bg-brand-800 text-white ring-brand-800'
-                          : 'bg-white text-ink-700 ring-slate-200 hover:bg-cream-50'
+                          ? 'bg-carmesi text-white ring-carmesi'
+                          : 'bg-white text-tinta/80 ring-linea hover:bg-papel'
                       }`}
                       aria-pressed={activo}
                     >
                       <span
-                        className={`text-[9px] font-bold uppercase tracking-wide ${
-                          activo ? 'text-brand-200' : 'text-ink-400'
+                        className={`text-[10px] font-medium ${
+                          activo ? 'text-white/80' : 'text-tinta/50'
                         }`}
                       >
                         {diaSemanaYMD(dia)}
                       </span>
-                      <span className="text-xl font-extrabold leading-tight">
+                      <span className="mt-0.5 text-xl font-semibold leading-tight">
                         {diaNumeroYMD(dia)}
                       </span>
                       <span
-                        className={`text-[9px] font-bold uppercase ${
-                          activo ? 'text-brand-200' : 'text-ink-400'
+                        className={`text-[10px] font-medium ${
+                          activo ? 'text-white/80' : 'text-tinta/50'
                         }`}
                       >
                         {mesCortoYMD(dia)}
@@ -310,17 +314,17 @@ export default function SolicitarCita() {
             <section className="card p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-sm font-extrabold text-ink-900">
+                  <h2 className="text-sm font-semibold text-tinta">
                     Horarios del {fechaCalendario(fecha)}
                   </h2>
-                  <p className="mt-0.5 text-[11px] text-ink-400">
+                  <p className="mt-0.5 text-[11px] text-tinta/50">
                     {slots.length} horario(s) disponible(s) · Consulta de 45 minutos
                   </p>
-                  <p className="mt-0.5 text-[11px] text-ink-400">
+                  <p className="mt-0.5 text-[11px] text-tinta/50">
                     Horario de consulta: 8:30 am a 1:45 pm · Los jueves no hay consulta
                   </p>
                 </div>
-                <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2.5 py-1 text-[10px] font-bold text-brand-700 ring-1 ring-inset ring-brand-100">
+                <span className="inline-flex items-center gap-1 rounded-full bg-papel px-2.5 py-1 text-[10px] font-medium text-tinta/60 ring-1 ring-inset ring-linea">
                   <Clock3 size={11} />
                   Hora de Venezuela
                 </span>
@@ -339,19 +343,19 @@ export default function SolicitarCita() {
                       }}
                       className={`rounded-xl border px-3 py-3 text-center transition ${
                         activo
-                          ? 'border-brand-700 bg-brand-50 ring-2 ring-brand-600/20'
-                          : 'border-slate-200 bg-white hover:border-brand-300 hover:bg-cream-50'
+                          ? 'border-carmesi-oscuro bg-carmesi/5 ring-2 ring-carmesi/20'
+                          : 'border-linea bg-white hover:border-carmesi/30 hover:bg-papel'
                       }`}
                       aria-pressed={activo}
                     >
                       <span
-                        className={`block text-base font-extrabold ${
-                          activo ? 'text-brand-800' : 'text-ink-900'
+                        className={`dato-clinico block text-base font-medium ${
+                          activo ? 'text-carmesi' : 'text-tinta'
                         }`}
                       >
                         {hora(cita.fecha_hora)}
                       </span>
-                      <span className="mt-0.5 block text-[10px] font-semibold text-ink-400">
+                      <span className="mt-0.5 block text-[10px] font-semibold text-tinta/50">
                         {cita.duracion_minutos} minutos
                       </span>
                     </button>
@@ -369,11 +373,12 @@ export default function SolicitarCita() {
               )}
             </section>
 
-            <div className="flex items-start gap-2 rounded-xl bg-cream-100 px-4 py-3 text-[11px] leading-relaxed text-ink-500">
-              <Info size={14} className="mt-0.5 shrink-0 text-brand-600" />
+            <div className="flex items-start gap-2 rounded-xl bg-linea/45 px-4 py-3 text-[11px] leading-relaxed text-tinta/60">
+              <Info size={14} className="mt-0.5 shrink-0 text-tinta/45" />
               <p>
-                Si necesitas atención urgente por dolor torácico, falta de aire intensa o
-                desmayo, no esperes una cita: acude al servicio de emergencia más cercano.
+                Esta agenda es para consultas programadas. Si tienes dolor torácico, falta de
+                aire intensa o desmayo, acude al servicio de emergencia más cercano: la unidad
+                no maneja emergencias.
               </p>
             </div>
           </div>
@@ -383,26 +388,26 @@ export default function SolicitarCita() {
               <div>
                 <p className="eyebrow">Tu selección</p>
                 {citaSeleccionada ? (
-                  <div className="mt-3 rounded-2xl bg-cream-50 p-4 ring-1 ring-slate-100">
-                    <p className="text-xs font-bold uppercase tracking-wide text-ink-400">
+                  <div className="mt-3 rounded-2xl bg-papel p-4 ring-1 ring-linea">
+                    <p className="text-xs font-medium text-tinta/50">
                       {fechaCalendario(fechaInput(citaSeleccionada.fecha_hora))}
                     </p>
-                    <p className="mt-1 text-2xl font-extrabold text-ink-900">
+                    <p className="dato-clinico mt-1 text-2xl font-medium text-tinta">
                       {hora(citaSeleccionada.fecha_hora)}
                     </p>
-                    <p className="mt-1 flex items-center gap-1 text-[11px] text-ink-500">
+                    <p className="mt-1 flex items-center gap-1 text-[11px] text-tinta/60">
                       <Stethoscope size={12} />
                       {citaSeleccionada.medico?.nombre}
                     </p>
-                    <p className="mt-0.5 flex items-center gap-1 text-[11px] text-ink-500">
+                    <p className="mt-0.5 flex items-center gap-1 text-[11px] text-tinta/60">
                       <MapPin size={12} />
                       {citaSeleccionada.sede?.nombre || 'Sede Principal'}
                     </p>
                   </div>
                 ) : (
-                  <div className="mt-3 rounded-2xl border border-dashed border-slate-200 bg-cream-50/60 px-4 py-6 text-center">
-                    <CalendarPlus size={22} className="mx-auto text-slate-300" />
-                    <p className="mt-2 text-xs font-semibold text-ink-500">
+                  <div className="mt-3 rounded-2xl border border-dashed border-linea bg-papel/60 px-4 py-6 text-center">
+                    <CalendarPlus size={22} className="mx-auto text-tinta/25" />
+                    <p className="mt-2 text-xs font-semibold text-tinta/60">
                       Selecciona un horario para continuar.
                     </p>
                   </div>
@@ -421,15 +426,15 @@ export default function SolicitarCita() {
                   maxLength={500}
                   placeholder="Ej. Control de tensión arterial, revisión de resultados…"
                 />
-                <p className="mt-1 text-right text-[10px] text-ink-400">{motivo.length}/500</p>
+                <p className="mt-1 text-right text-[10px] text-tinta/50">{motivo.length}/500</p>
               </div>
 
               {errorEnvio && (
                 <p
                   role="alert"
-                  className="flex items-start gap-2 rounded-xl bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700"
+                  className="flex items-start gap-1.5 text-xs font-medium text-alerta-clinica"
                 >
-                  <AlertTriangle size={14} className="mt-0.5 shrink-0" />
+                  <span aria-hidden="true">⚠</span>
                   {errorEnvio}
                 </p>
               )}
@@ -447,7 +452,7 @@ export default function SolicitarCita() {
                 {enviando ? 'Apartando horario…' : 'Apartar este horario'}
               </button>
 
-              <p className="text-center text-[10px] leading-relaxed text-ink-400">
+              <p className="text-center text-[10px] leading-relaxed text-tinta/50">
                 La reserva se mantiene por un tiempo limitado hasta la confirmación del equipo.
               </p>
             </form>

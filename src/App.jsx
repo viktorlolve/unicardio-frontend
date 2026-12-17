@@ -3,17 +3,20 @@ import { useAuth } from './hooks/useAuth.jsx';
 import { CargandoPantalla } from './components/Cargando.jsx';
 import LayoutMedico from './layouts/LayoutMedico.jsx';
 import LayoutPaciente from './layouts/LayoutPaciente.jsx';
+import Landing from './pages/Landing.jsx';
 import Login from './pages/Login.jsx';
 import RegistroPaciente from './pages/RegistroPaciente.jsx';
 import DashboardMedico from './pages/medico/DashboardMedico.jsx';
 import Pacientes from './pages/medico/Pacientes.jsx';
 import PacienteDetalle from './pages/medico/PacienteDetalle.jsx';
 import Agenda from './pages/medico/Agenda.jsx';
+import AgendaLaboratorio from './pages/medico/AgendaLaboratorio.jsx';
 import Laboratorio from './pages/medico/Laboratorio.jsx';
 import TiposEstudioAdmin from './pages/medico/TiposEstudioAdmin.jsx';
 import ChatMedico from './pages/medico/ChatMedico.jsx';
 import InicioPaciente from './pages/paciente/InicioPaciente.jsx';
 import SolicitarCita from './pages/paciente/SolicitarCita.jsx';
+import SolicitarCitaLaboratorio from './pages/paciente/SolicitarCitaLaboratorio.jsx';
 import MisCitas from './pages/paciente/MisCitas.jsx';
 import MisDocumentos from './pages/paciente/MisDocumentos.jsx';
 import MiTratamiento from './pages/paciente/MiTratamiento.jsx';
@@ -31,19 +34,12 @@ function RutaProtegida({ roles, children }) {
   return children;
 }
 
-function Inicio() {
-  const { usuario, cargando } = useAuth();
-  if (cargando) return <CargandoPantalla />;
-  if (!usuario) return <Navigate to="/login" replace />;
-  return <Navigate to={usuario.rol === 'paciente' ? '/paciente' : '/medico'} replace />;
-}
-
 function NoEncontrado() {
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-cream-50 px-6 text-center">
-      <p className="text-6xl font-extrabold tracking-tight text-brand-800">404</p>
-      <h1 className="text-xl font-extrabold text-ink-900">Página no encontrada</h1>
-      <p className="max-w-sm text-sm text-ink-500">
+    <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-papel px-6 text-center">
+      <p className="dato-clinico text-6xl font-medium text-carmesi">404</p>
+      <h1 className="text-xl font-bold text-tinta">Página no encontrada</h1>
+      <p className="max-w-sm text-sm text-tinta/60">
         La dirección que intentó abrir no existe o fue movida.
       </p>
       <a href="/" className="btn-primary">
@@ -71,6 +67,7 @@ export default function App() {
         <Route path="pacientes" element={<Pacientes />} />
         <Route path="pacientes/:id" element={<PacienteDetalle />} />
         <Route path="agenda" element={<Agenda />} />
+        <Route path="citas-laboratorio" element={<AgendaLaboratorio />} />
         <Route path="laboratorio" element={<Laboratorio />} />
         <Route path="tipos-estudio" element={<TiposEstudioAdmin />} />
         <Route path="chat" element={<ChatMedico />} />
@@ -87,6 +84,7 @@ export default function App() {
       >
         <Route index element={<InicioPaciente />} />
         <Route path="solicitar-cita" element={<SolicitarCita />} />
+        <Route path="solicitar-laboratorio" element={<SolicitarCitaLaboratorio />} />
         <Route path="citas" element={<MisCitas />} />
         <Route path="documentos" element={<MisDocumentos />} />
         <Route path="tratamiento" element={<MiTratamiento />} />
@@ -95,7 +93,7 @@ export default function App() {
         <Route path="chat" element={<ChatPaciente />} />
       </Route>
 
-      <Route path="/" element={<Inicio />} />
+      <Route path="/" element={<Landing />} />
       <Route path="*" element={<NoEncontrado />} />
     </Routes>
   );

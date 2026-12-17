@@ -11,6 +11,7 @@ import {
   MapPin,
   Menu,
   MessageCircle,
+  TestTube,
   Users,
   X,
 } from 'lucide-react';
@@ -24,6 +25,7 @@ const NAV = [
   { to: '/medico', etiqueta: 'Resumen', icono: LayoutDashboard, roles: ['medico', 'staff'], exacto: true },
   { to: '/medico/pacientes', etiqueta: 'Pacientes', icono: Users, roles: ['medico', 'staff'] },
   { to: '/medico/agenda', etiqueta: 'Agenda', icono: CalendarDays, roles: ['medico', 'staff'] },
+  { to: '/medico/citas-laboratorio', etiqueta: 'Agenda laboratorio', icono: TestTube, roles: ['medico', 'staff'] },
   { to: '/medico/laboratorio', etiqueta: 'Laboratorio', icono: FlaskConical, roles: ['medico', 'staff'] },
   { to: '/medico/tipos-estudio', etiqueta: 'Tipos de estudio', icono: Layers, roles: ['medico', 'staff'] },
   { to: '/medico/chat', etiqueta: 'Mensajes', icono: MessageCircle, roles: ['medico'] },
@@ -33,6 +35,7 @@ const TITULOS = [
   { prefijo: '/medico/pacientes/', titulo: 'Expediente del paciente', sub: 'Historial clínico' },
   { prefijo: '/medico/pacientes', titulo: 'Pacientes', sub: 'Cartera de la unidad' },
   { prefijo: '/medico/agenda', titulo: 'Agenda', sub: 'Citas y confirmaciones' },
+  { prefijo: '/medico/citas-laboratorio', titulo: 'Agenda de laboratorio', sub: 'Pacientes por día y cupo diario' },
   { prefijo: '/medico/laboratorio', titulo: 'Laboratorio clínico', sub: 'Exámenes y resultados' },
   { prefijo: '/medico/tipos-estudio', titulo: 'Tipos de estudio', sub: 'Catálogo del motor clínico' },
   { prefijo: '/medico/chat', titulo: 'Mensajes', sub: 'Comunicación con pacientes' },
@@ -46,18 +49,16 @@ function tituloDeRuta(pathname) {
 function ContenidoSidebar({ items, noLeidos, usuario, onCerrarSesion, onNavegar }) {
   return (
     <>
-      <div className="relative px-5 pb-7 pt-6">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-[radial-gradient(circle_at_top_left,_rgba(67,167,151,0.28),_transparent_68%)]" />
+      <div className="relative px-5 pb-6 pt-6">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[radial-gradient(circle_at_top_left,_rgba(127,14,29,0.45),_transparent_70%)]" />
         <div className="relative">
           <Logo variante="oscuro" />
         </div>
       </div>
 
       <div className="relative px-3">
-        <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-brand-200/40">
-          Portal médico
-        </p>
-        <nav className="space-y-1" aria-label="Navegación principal">
+        <p className="px-3 pb-2 text-[10px] font-medium text-white/40">Portal médico</p>
+        <nav className="space-y-0.5" aria-label="Navegación principal">
           {items.map((item) => {
             const Icono = item.icono;
             const insignia = item.to === '/medico/chat' ? noLeidos : 0;
@@ -68,27 +69,27 @@ function ContenidoSidebar({ items, noLeidos, usuario, onCerrarSesion, onNavegar 
                 end={item.exacto}
                 onClick={onNavegar}
                 className={({ isActive }) =>
-                  `group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
+                  `group flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium transition ${
                     isActive
-                      ? 'bg-white/10 text-white ring-1 ring-inset ring-white/10'
-                      : 'text-brand-100/60 hover:bg-white/5 hover:text-white'
+                      ? 'bg-white/10 text-white'
+                      : 'text-white/65 hover:bg-white/5 hover:text-white'
                   }`
                 }
               >
                 {({ isActive }) => (
                   <>
                     <Icono
-                      size={18}
-                      strokeWidth={isActive ? 2.2 : 1.8}
-                      className={isActive ? 'text-brand-300' : 'text-brand-200/50 group-hover:text-brand-200'}
+                      size={17}
+                      strokeWidth={isActive ? 2.1 : 1.8}
+                      className={isActive ? 'text-white' : 'text-white/50 group-hover:text-white/75'}
                     />
                     <span className="flex-1">{item.etiqueta}</span>
                     {insignia > 0 && (
-                      <span className="grid h-5 min-w-5 place-items-center rounded-full bg-coral-500 px-1.5 text-[10px] font-extrabold text-white">
+                      <span className="grid h-5 min-w-5 place-items-center rounded-full bg-papel px-1.5 text-[10px] font-bold text-carmesi">
                         {insignia}
                       </span>
                     )}
-                    {isActive && <ChevronRight size={14} className="text-brand-300/70" />}
+                    {isActive && <ChevronRight size={14} className="text-white/60" />}
                   </>
                 )}
               </NavLink>
@@ -98,25 +99,25 @@ function ContenidoSidebar({ items, noLeidos, usuario, onCerrarSesion, onNavegar 
       </div>
 
       <div className="mt-auto p-4">
-        <div className="rounded-2xl bg-white/[0.04] p-4 ring-1 ring-inset ring-white/10">
-          <div className="flex items-center gap-2 text-brand-100/80">
-            <MapPin size={14} />
-            <span className="text-xs font-bold">Sede Principal</span>
+        <div className="rounded-xl bg-white/[0.04] p-3.5 ring-1 ring-inset ring-white/10">
+          <div className="flex items-center gap-2 text-white/90">
+            <MapPin size={13} />
+            <span className="text-xs font-semibold">Sede Principal</span>
           </div>
-          <p className="mt-1 pl-5 text-[11px] text-brand-100/45">Caracas, Venezuela</p>
+          <p className="mt-0.5 pl-5 text-[11px] text-white/50">Caracas, Venezuela</p>
 
           <div className="mt-3 flex items-center gap-2.5 border-t border-white/10 pt-3">
-            <Avatar nombre={usuario?.nombre} tamano="sm" className="ring-brand-900" />
+            <Avatar nombre={usuario?.nombre} tamano="sm" className="ring-white/20" />
             <div className="min-w-0">
-              <p className="truncate text-xs font-bold text-white">{usuario?.nombre}</p>
-              <p className="truncate text-[10px] text-brand-100/50">{usuario?.cargo}</p>
+              <p className="truncate text-xs font-semibold text-white">{usuario?.nombre}</p>
+              <p className="truncate text-[10px] text-white/55">{usuario?.cargo}</p>
             </div>
           </div>
 
           <button
             type="button"
             onClick={onCerrarSesion}
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-white/5 px-3 py-2 text-xs font-bold text-brand-100/70 transition hover:bg-white/10 hover:text-white"
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-white/5 px-3 py-1.5 text-xs font-semibold text-white/80 transition hover:bg-white/10 hover:text-white"
           >
             <LogOut size={14} />
             Cerrar sesión
@@ -163,8 +164,8 @@ export default function LayoutMedico() {
   };
 
   return (
-    <div className="min-h-dvh bg-cream-50">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 flex-col overflow-hidden bg-gradient-to-b from-brand-950 via-brand-950 to-brand-900 lg:flex">
+    <div className="min-h-dvh bg-papel">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col overflow-hidden bg-tinta lg:flex">
         <ContenidoSidebar
           items={items}
           noLeidos={noLeidos}
@@ -177,15 +178,15 @@ export default function LayoutMedico() {
         <div className="fixed inset-0 z-50 lg:hidden">
           <button
             type="button"
-            className="absolute inset-0 cursor-default bg-ink-900/50 backdrop-blur-sm"
+            className="absolute inset-0 cursor-default bg-tinta/60 backdrop-blur-sm"
             onClick={() => setMenuAbierto(false)}
             aria-label="Cerrar menú"
           />
-          <aside className="absolute inset-y-0 left-0 flex w-[290px] max-w-[85vw] flex-col overflow-hidden bg-gradient-to-b from-brand-950 via-brand-950 to-brand-900 shadow-2xl animar-entrada">
+          <aside className="absolute inset-y-0 left-0 flex w-[280px] max-w-[85vw] flex-col overflow-hidden bg-tinta shadow-2xl animar-entrada">
             <button
               type="button"
               onClick={() => setMenuAbierto(false)}
-              className="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-xl bg-white/5 text-brand-100/70 hover:bg-white/10 hover:text-white"
+              className="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-xl bg-white/5 text-white/80 hover:bg-white/10 hover:text-white"
               aria-label="Cerrar menú"
             >
               <X size={18} />
@@ -201,74 +202,72 @@ export default function LayoutMedico() {
         </div>
       )}
 
-      <div className="lg:pl-72">
-        <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-cream-50/85 backdrop-blur-xl">
-          <div className="flex h-16 items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:px-8">
+      <div className="lg:pl-64">
+        <header className="sticky top-0 z-30 bg-tinta text-white shadow-sm">
+          <div className="flex h-14 items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:px-8">
             <button
               type="button"
               onClick={() => setMenuAbierto(true)}
-              className="btn-icon -ml-1 lg:hidden"
+              className="-ml-1 inline-flex h-9 w-9 items-center justify-center rounded-lg text-white/75 transition hover:bg-white/10 hover:text-white lg:hidden"
               aria-label="Abrir menú"
             >
               <Menu size={20} />
             </button>
 
             <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-600">
-                {sub}
-              </p>
-              <h1 className="truncate text-[15px] font-extrabold text-ink-900 sm:text-base">
+              <p className="text-[10px] font-medium leading-none text-white/50">{sub}</p>
+              <h1 className="mt-0.5 truncate text-sm font-semibold text-white sm:text-[15px]">
                 {titulo}
               </h1>
             </div>
 
-            <div className="hidden items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-3 py-2 text-xs font-semibold text-ink-500 xl:flex">
-              <CalendarDays size={14} className="text-brand-500" />
+            <div className="hidden items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-medium text-white/70 xl:flex">
+              <CalendarDays size={13} className="text-papel/80" />
               {fechaLarga(new Date())}
             </div>
 
             {esMedico ? (
               <Link
                 to="/medico/chat"
-                className="btn-icon relative"
+                className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg text-white/70 transition hover:bg-white/10 hover:text-white"
                 aria-label="Mensajes sin leer"
               >
-                <Bell size={19} />
+                <Bell size={18} />
                 {noLeidos > 0 && (
-                  <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-coral-500 ring-2 ring-cream-50" />
+                  <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-papel ring-2 ring-tinta" />
                 )}
               </Link>
             ) : (
               <Link
                 to="/medico/laboratorio"
-                className="btn-icon relative"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-white/70 transition hover:bg-white/10 hover:text-white"
                 aria-label="Laboratorio"
               >
-                <Bell size={19} />
+                <Bell size={18} />
               </Link>
             )}
 
-            <div className="hidden items-center gap-2.5 border-l border-slate-200 pl-3 sm:flex">
-              <Avatar nombre={usuario?.nombre} tamano="sm" />
+            <div className="hidden items-center gap-2.5 border-l border-white/10 pl-3 sm:flex">
+              <Avatar nombre={usuario?.nombre} tamano="sm" className="ring-white/20" />
               <div className="max-w-[150px]">
-                <p className="truncate text-xs font-extrabold text-ink-900">{usuario?.nombre}</p>
-                <p className="truncate text-[10px] font-medium text-ink-400">{usuario?.cargo}</p>
+                <p className="truncate text-xs font-semibold text-white">{usuario?.nombre}</p>
+                <p className="truncate text-[10px] text-white/55">{usuario?.cargo}</p>
               </div>
             </div>
 
             <button
               type="button"
               onClick={cerrarSesion}
-              className="btn-icon"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-white/70 transition hover:bg-white/10 hover:text-white"
               title="Cerrar sesión"
               aria-label="Cerrar sesión"
             >
-              <LogOut size={18} />
+              <LogOut size={17} />
             </button>
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <main className="mx-auto w-full max-w-[1440px] px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
           <Outlet />
         </main>
       </div>
