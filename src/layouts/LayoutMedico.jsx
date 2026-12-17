@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet, Link, useLocation } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
-  Bell,
   CalendarDays,
   ChevronRight,
   FlaskConical,
@@ -11,12 +10,17 @@ import {
   MapPin,
   Menu,
   MessageCircle,
+  Settings,
+  ShieldCheck,
   TestTube,
   Users,
   X,
 } from 'lucide-react';
 import Logo from '../components/Logo.jsx';
 import Avatar from '../components/Avatar.jsx';
+import BannerCookies from '../components/BannerCookies.jsx';
+import CampanaNotificaciones from '../components/CampanaNotificaciones.jsx';
+import VentanaNotificacionesPush from '../components/VentanaNotificacionesPush.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { useFetch } from '../hooks/useFetch.js';
 import { fechaLarga } from '../utils/formato.js';
@@ -24,20 +28,24 @@ import { fechaLarga } from '../utils/formato.js';
 const NAV = [
   { to: '/medico', etiqueta: 'Resumen', icono: LayoutDashboard, roles: ['medico', 'staff'], exacto: true },
   { to: '/medico/pacientes', etiqueta: 'Pacientes', icono: Users, roles: ['medico', 'staff'] },
-  { to: '/medico/agenda', etiqueta: 'Agenda', icono: CalendarDays, roles: ['medico', 'staff'] },
+  { to: '/medico/agenda', etiqueta: 'Agenda', icono: CalendarDays, roles: ['medico', 'staff'], exacto: true },
+  { to: '/medico/agenda/configuracion', etiqueta: 'Configurar agenda', icono: Settings, roles: ['medico', 'staff'] },
   { to: '/medico/citas-laboratorio', etiqueta: 'Agenda laboratorio', icono: TestTube, roles: ['medico', 'staff'] },
   { to: '/medico/laboratorio', etiqueta: 'Laboratorio', icono: FlaskConical, roles: ['medico', 'staff'] },
   { to: '/medico/tipos-estudio', etiqueta: 'Tipos de estudio', icono: Layers, roles: ['medico', 'staff'] },
+  { to: '/medico/usuarios', etiqueta: 'Usuarios', icono: ShieldCheck, roles: ['medico', 'staff'], soloAdmin: true },
   { to: '/medico/chat', etiqueta: 'Mensajes', icono: MessageCircle, roles: ['medico'] },
 ];
 
 const TITULOS = [
   { prefijo: '/medico/pacientes/', titulo: 'Expediente del paciente', sub: 'Historial clínico' },
   { prefijo: '/medico/pacientes', titulo: 'Pacientes', sub: 'Cartera de la unidad' },
+  { prefijo: '/medico/agenda/configuracion', titulo: 'Configurar agenda', sub: 'Plantilla semanal y bloqueos' },
   { prefijo: '/medico/agenda', titulo: 'Agenda', sub: 'Citas y confirmaciones' },
   { prefijo: '/medico/citas-laboratorio', titulo: 'Agenda de laboratorio', sub: 'Pacientes por día y cupo diario' },
   { prefijo: '/medico/laboratorio', titulo: 'Laboratorio clínico', sub: 'Exámenes y resultados' },
   { prefijo: '/medico/tipos-estudio', titulo: 'Tipos de estudio', sub: 'Catálogo del motor clínico' },
+  { prefijo: '/medico/usuarios', titulo: 'Usuarios', sub: 'Cuentas del equipo clínico' },
   { prefijo: '/medico/chat', titulo: 'Mensajes', sub: 'Comunicación con pacientes' },
   { prefijo: '/medico', titulo: 'Resumen', sub: 'Vista general de la unidad' },
 ];
@@ -129,7 +137,7 @@ function ContenidoSidebar({ items, noLeidos, usuario, onCerrarSesion, onNavegar 
 }
 
 export default function LayoutMedico() {
-  const { usuario, esMedico, esStaff, logout } = useAuth();
+  const { usuario, esMedico, esStaff, esAdmin, logout } = useAuth();
   const location = useLocation();
   const [menuAbierto, setMenuAbierto] = useState(false);
 
@@ -142,8 +150,10 @@ export default function LayoutMedico() {
     0
   );
 
-  const items = NAV.filter((item) =>
-    item.roles.includes(esMedico ? 'medico' : esStaff ? 'staff' : 'paciente')
+  const items = NAV.filter(
+    (item) =>
+      item.roles.includes(esMedico ? 'medico' : esStaff ? 'staff' : 'paciente') &&
+      (!item.soloAdmin || esAdmin)
   );
   const { titulo, sub } = tituloDeRuta(location.pathname);
 
@@ -226,26 +236,7 @@ export default function LayoutMedico() {
               {fechaLarga(new Date())}
             </div>
 
-            {esMedico ? (
-              <Link
-                to="/medico/chat"
-                className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg text-white/70 transition hover:bg-white/10 hover:text-white"
-                aria-label="Mensajes sin leer"
-              >
-                <Bell size={18} />
-                {noLeidos > 0 && (
-                  <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-papel ring-2 ring-tinta" />
-                )}
-              </Link>
-            ) : (
-              <Link
-                to="/medico/laboratorio"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-white/70 transition hover:bg-white/10 hover:text-white"
-                aria-label="Laboratorio"
-              >
-                <Bell size={18} />
-              </Link>
-            )}
+            <CampanaNotificaciones oscuro />
 
             <div className="hidden items-center gap-2.5 border-l border-white/10 pl-3 sm:flex">
               <Avatar nombre={usuario?.nombre} tamano="sm" className="ring-white/20" />
@@ -270,6 +261,11 @@ export default function LayoutMedico() {
         <main className="mx-auto w-full max-w-[1440px] px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
           <Outlet />
         </main>
+      </div>
+
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex flex-col items-center gap-2 px-3 pb-3 sm:px-4 sm:pb-4 lg:pl-64">
+        <BannerCookies fija={false} />
+        <VentanaNotificacionesPush fija={false} />
       </div>
     </div>
   );

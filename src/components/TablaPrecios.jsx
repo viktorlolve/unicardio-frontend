@@ -35,6 +35,14 @@ const CATEGORIAS = [
     borde: 'border-l-cat-imagen',
   },
   {
+    clave: 'biometria',
+    etiqueta: 'Biometría',
+    descripcion: 'Composición corporal y medidas de bioimpedancia.',
+    icono: Activity,
+    clase: 'bg-cat-biometria-bg text-cat-biometria ring-cat-biometria/15',
+    borde: 'border-l-cat-biometria',
+  },
+  {
     clave: 'otro',
     etiqueta: 'Otros servicios',
     descripcion: 'Otros procedimientos y atenciones de la unidad.',

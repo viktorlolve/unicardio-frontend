@@ -25,6 +25,7 @@ const CATEGORIAS = [
   { clave: 'laboratorio', etiqueta: 'Laboratorio' },
   { clave: 'imagen', etiqueta: 'Imagen' },
   { clave: 'consulta', etiqueta: 'Consulta' },
+  { clave: 'biometria', etiqueta: 'Biometría' },
   { clave: 'otro', etiqueta: 'Otro' },
 ];
 

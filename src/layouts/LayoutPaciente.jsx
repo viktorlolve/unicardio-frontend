@@ -1,5 +1,6 @@
 import { NavLink, Outlet, Link } from 'react-router-dom';
 import {
+  Activity,
   CalendarDays,
   FileText,
   FlaskConical,
@@ -12,6 +13,9 @@ import {
 } from 'lucide-react';
 import Logo from '../components/Logo.jsx';
 import Avatar from '../components/Avatar.jsx';
+import BannerCookies from '../components/BannerCookies.jsx';
+import CampanaNotificaciones from '../components/CampanaNotificaciones.jsx';
+import VentanaNotificacionesPush from '../components/VentanaNotificacionesPush.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { useFetch } from '../hooks/useFetch.js';
 
@@ -20,6 +24,7 @@ const NAV = [
   { to: '/paciente/citas', etiqueta: 'Mis citas', icono: CalendarDays },
   { to: '/paciente/solicitar-laboratorio', etiqueta: 'Cita laboratorio', etiquetaCorta: 'Cita lab.', icono: TestTube },
   { to: '/paciente/estudios', etiqueta: 'Estudios', icono: FlaskConical },
+  { to: '/paciente/composicion-corporal', etiqueta: 'Composición', etiquetaCorta: 'Composición', icono: Activity },
   { to: '/paciente/documentos', etiqueta: 'Documentos', icono: FileText },
   { to: '/paciente/tratamiento', etiqueta: 'Tratamiento', icono: Pill },
   { to: '/paciente/chat', etiqueta: 'Mensajes', icono: MessageCircle },
@@ -31,6 +36,7 @@ const NAV_MOVIL = NAV.filter((item) =>
     '/paciente/citas',
     '/paciente/solicitar-laboratorio',
     '/paciente/estudios',
+    '/paciente/composicion-corporal',
     '/paciente/documentos',
     '/paciente/chat',
   ].includes(item.to)
@@ -92,6 +98,7 @@ export default function LayoutPaciente() {
               </p>
               <p className="text-[10px] font-medium text-tinta/50">Portal del paciente</p>
             </div>
+            <CampanaNotificaciones />
             <Avatar nombre={usuario?.nombre} tamano="sm" />
             <button
               type="button"
@@ -150,6 +157,11 @@ export default function LayoutPaciente() {
           })}
         </div>
       </nav>
+
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(62px+env(safe-area-inset-bottom))] z-40 flex flex-col items-center gap-2 px-3 sm:px-4 lg:bottom-0 lg:pb-4">
+        <BannerCookies fija={false} />
+        <VentanaNotificacionesPush fija={false} />
+      </div>
     </div>
   );
 }

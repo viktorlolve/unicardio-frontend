@@ -23,6 +23,8 @@
   --color-cat-imagen-bg: #e8f1fa;
   --color-cat-consulta: #7f0e1d;
   --color-cat-consulta-bg: #f6e9eb;
+  --color-cat-biometria: #3f7d5c;
+  --color-cat-biometria-bg: #e9f3ee;
   --color-cat-otro: #6b7280;
   --color-cat-otro-bg: #efeff0;
 
@@ -189,6 +191,21 @@
 
   .retraso-3 {
     animation-delay: 180ms;
+  }
+
+  .barra-inferior {
+    animation: barra-inferior 0.28s ease-out both;
+  }
+}
+
+@keyframes barra-inferior {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 

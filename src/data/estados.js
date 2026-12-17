@@ -127,6 +127,12 @@ export const CATEGORIAS_ESTUDIO = {
     borde: 'border-l-cat-consulta',
     punto: 'bg-cat-consulta',
   },
+  biometria: {
+    etiqueta: 'Biometría',
+    clase: 'bg-cat-biometria-bg text-cat-biometria ring-cat-biometria/20',
+    borde: 'border-l-cat-biometria',
+    punto: 'bg-cat-biometria',
+  },
   otro: {
     etiqueta: 'Otro',
     clase: 'bg-cat-otro-bg text-cat-otro ring-cat-otro/20',

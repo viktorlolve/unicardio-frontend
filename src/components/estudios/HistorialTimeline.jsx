@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  Activity,
   CalendarDays,
   ChevronDown,
   ChevronUp,
@@ -20,6 +21,7 @@ const ICONOS_CATEGORIA = {
   laboratorio: FlaskConical,
   imagen: ScanHeart,
   consulta: Stethoscope,
+  biometria: Activity,
   otro: FileHeart,
 };
 

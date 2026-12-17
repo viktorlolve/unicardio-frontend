@@ -10,6 +10,8 @@ import { api, TOKEN_KEY } from '../services/api.js';
 
 const AuthContext = createContext(null);
 
+export const PUSH_SESION_KEY = 'unicardioha_push_pospuesto_sesion';
+
 export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(null);
   const [cargando, setCargando] = useState(true);
@@ -65,7 +67,14 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(PUSH_SESION_KEY);
     setUsuario(null);
+  }, []);
+
+  const actualizarUsuario = useCallback((cambios) => {
+    setUsuario((actual) =>
+      actual ? { ...actual, ...cambios } : actual
+    );
   }, []);
 
   const valor = useMemo(
@@ -75,11 +84,13 @@ export function AuthProvider({ children }) {
       login,
       registrarPaciente,
       logout,
+      actualizarUsuario,
       esMedico: usuario?.rol === 'medico',
       esStaff: usuario?.rol === 'staff',
       esPaciente: usuario?.rol === 'paciente',
+      esAdmin: usuario?.es_admin === true,
     }),
-    [usuario, cargando, login, registrarPaciente, logout]
+    [usuario, cargando, login, registrarPaciente, logout, actualizarUsuario]
   );
 
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>;

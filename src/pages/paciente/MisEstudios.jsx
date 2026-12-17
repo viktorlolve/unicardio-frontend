@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
+  Activity,
   CheckCircle2,
   Clock3,
   FileHeart,
@@ -20,6 +21,7 @@ const FILTROS = [
   { clave: 'laboratorio', etiqueta: 'Laboratorio', icono: FlaskConical },
   { clave: 'imagen', etiqueta: 'Imagen', icono: ScanHeart },
   { clave: 'consulta', etiqueta: 'Consultas', icono: Stethoscope },
+  { clave: 'biometria', etiqueta: 'Biometría', icono: Activity },
   { clave: 'otro', etiqueta: 'Otros', icono: FileHeart },
 ];
 

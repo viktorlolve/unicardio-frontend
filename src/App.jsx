@@ -11,6 +11,8 @@ import Pacientes from './pages/medico/Pacientes.jsx';
 import PacienteDetalle from './pages/medico/PacienteDetalle.jsx';
 import Agenda from './pages/medico/Agenda.jsx';
 import AgendaLaboratorio from './pages/medico/AgendaLaboratorio.jsx';
+import AgendaConfiguracion from './pages/medico/AgendaConfiguracion.jsx';
+import GestionUsuarios from './pages/medico/GestionUsuarios.jsx';
 import Laboratorio from './pages/medico/Laboratorio.jsx';
 import TiposEstudioAdmin from './pages/medico/TiposEstudioAdmin.jsx';
 import ChatMedico from './pages/medico/ChatMedico.jsx';
@@ -21,6 +23,7 @@ import MisCitas from './pages/paciente/MisCitas.jsx';
 import MisDocumentos from './pages/paciente/MisDocumentos.jsx';
 import MiTratamiento from './pages/paciente/MiTratamiento.jsx';
 import MisEstudios from './pages/paciente/MisEstudios.jsx';
+import MiComposicionCorporal from './pages/paciente/MiComposicionCorporal.jsx';
 import ChatPaciente from './pages/paciente/ChatPaciente.jsx';
 
 function RutaProtegida({ roles, children }) {
@@ -67,6 +70,8 @@ export default function App() {
         <Route path="pacientes" element={<Pacientes />} />
         <Route path="pacientes/:id" element={<PacienteDetalle />} />
         <Route path="agenda" element={<Agenda />} />
+        <Route path="agenda/configuracion" element={<AgendaConfiguracion />} />
+        <Route path="usuarios" element={<GestionUsuarios />} />
         <Route path="citas-laboratorio" element={<AgendaLaboratorio />} />
         <Route path="laboratorio" element={<Laboratorio />} />
         <Route path="tipos-estudio" element={<TiposEstudioAdmin />} />
@@ -89,6 +94,7 @@ export default function App() {
         <Route path="documentos" element={<MisDocumentos />} />
         <Route path="tratamiento" element={<MiTratamiento />} />
         <Route path="estudios" element={<MisEstudios />} />
+        <Route path="composicion-corporal" element={<MiComposicionCorporal />} />
         <Route path="resultados" element={<Navigate to="/paciente/estudios" replace />} />
         <Route path="chat" element={<ChatPaciente />} />
       </Route>

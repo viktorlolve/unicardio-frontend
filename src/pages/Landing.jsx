@@ -14,6 +14,7 @@ import {
   UserRoundPlus,
 } from 'lucide-react';
 import Logo from '../components/Logo.jsx';
+import BannerCookies from '../components/BannerCookies.jsx';
 import CalendarioDisponibilidad from '../components/CalendarioDisponibilidad.jsx';
 import TablaPrecios from '../components/TablaPrecios.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
@@ -420,6 +421,10 @@ export default function Landing() {
           © {new Date().getFullYear()} UnicardioHA. Todos los derechos reservados.
         </div>
       </footer>
+
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-3 sm:px-4 sm:pb-4">
+        <BannerCookies fija={false} />
+      </div>
     </div>
   );
 }
