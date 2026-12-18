@@ -305,6 +305,15 @@ export default function Login() {
               Cree su cuenta de paciente
             </Link>
           </p>
+          <p className="mt-1.5 text-center text-xs text-tinta/60">
+            ¿La unidad ya creó su ficha?{' '}
+            <Link
+              to="/activar-cuenta"
+              className="font-bold text-carmesi transition hover:text-carmesi-oscuro"
+            >
+              Active su cuenta aquí
+            </Link>
+          </p>
 
           <div className="my-7 flex items-center gap-3">
             <span className="h-px flex-1 bg-linea/50" />

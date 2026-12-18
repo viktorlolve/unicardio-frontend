@@ -25,7 +25,43 @@ import {
   fechaMedia,
   hora,
   mesCortoYMD,
+  TZ,
 } from '../../utils/formato.js';
+
+/** Hora "HH:MM" en zona de Venezuela para una fecha ISO. */
+function horaLocalCaracas(valor) {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: TZ,
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(new Date(valor));
+}
+
+/**
+ * Bloques de consulta de 45 minutos.
+ * Rango: desde las 8:30 am hasta que la última cita termine a la 1:45 pm,
+ * por lo que el último horario disponible para iniciar es la 1:00 pm.
+ */
+const BLOQUE_MINUTOS = 45;
+const HORA_INICIO_MINUTOS = 8 * 60 + 30; // 08:30
+const HORA_FIN_MINUTOS = 13 * 60 + 45; // 13:45 (fin de la última cita)
+
+function horarioValido(fechaHora) {
+  const [hh, mm] = horaLocalCaracas(fechaHora).split(':').map(Number);
+  const minutos = hh * 60 + mm;
+  return (
+    minutos >= HORA_INICIO_MINUTOS &&
+    minutos + BLOQUE_MINUTOS <= HORA_FIN_MINUTOS &&
+    (minutos - HORA_INICIO_MINUTOS) % BLOQUE_MINUTOS === 0
+  );
+}
+
+/** Los jueves no se agenda consulta. */
+function esJueves(fechaHora) {
+  const ymd = fechaInput(fechaHora);
+  return ymd ? new Date(`${ymd}T12:00:00Z`).getDay() === 4 : false;
+}
 
 export default function SolicitarCita() {
   const { notificar } = useToast();
@@ -43,8 +79,8 @@ export default function SolicitarCita() {
   const fechas = useMemo(() => {
     const unicas = new Set();
     disponibles.forEach((cita) => {
-      const dia = fechaInput(cita.fecha_hora);
-      if (dia) unicas.add(dia);
+      if (esJueves(cita.fecha_hora) || !horarioValido(cita.fecha_hora)) return;
+      unicas.add(fechaInput(cita.fecha_hora));
     });
     return [...unicas].sort();
   }, [disponibles]);
@@ -60,7 +96,12 @@ export default function SolicitarCita() {
   const slots = useMemo(
     () =>
       disponibles
-        .filter((cita) => fechaInput(cita.fecha_hora) === fecha)
+        .filter(
+          (cita) =>
+            fechaInput(cita.fecha_hora) === fecha &&
+            !esJueves(cita.fecha_hora) &&
+            horarioValido(cita.fecha_hora)
+        )
         .sort((a, b) => new Date(a.fecha_hora) - new Date(b.fecha_hora)),
     [disponibles, fecha]
   );
@@ -277,7 +318,10 @@ export default function SolicitarCita() {
                     Horarios del {fechaCalendario(fecha)}
                   </h2>
                   <p className="mt-0.5 text-[11px] text-tinta/50">
-                    {slots.length} horario(s) disponible(s) según la agenda del médico
+                    {slots.length} horario(s) disponible(s) · Consulta de 45 minutos
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-tinta/50">
+                    Horario de consulta: 8:30 am a 1:45 pm · Los jueves no hay consulta
                   </p>
                 </div>
                 <span className="inline-flex items-center gap-1 rounded-full bg-papel px-2.5 py-1 text-[10px] font-medium text-tinta/60 ring-1 ring-inset ring-linea">
@@ -319,7 +363,21 @@ export default function SolicitarCita() {
                 })}
               </div>
 
-              {slots.length === 0 && (
+              {slots.length === 0 && esJueves(fecha) ? (
+                <div className="card p-6 sm:p-8 text-center">
+                  <div className="mx-auto flex flex-col items-center">
+                    <CalendarDays size={32} className="text-carmesi mb-3" />
+                    <h3 className="font-semibold text-tinta mb-2">
+                      Consulta los jueves — Dr. Enrique Bujanda
+                    </h3>
+                    <p className="max-w-sm text-sm text-tinta/60 leading-relaxed">
+                      Los jueves el Dr. Enrique Bujanda pasa consulta en
+                      <strong>Tinaquillo</strong>. Para agendar, comunícate directamente
+                      al <strong className="font-semibold">+58 412-000-0001</strong>.
+                    </p>
+                  </div>
+                </div>
+              ) : (
                 <EmptyState
                   icono={Clock3}
                   titulo="Sin horarios para este día"

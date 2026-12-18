@@ -6,7 +6,9 @@ import LayoutPaciente from './layouts/LayoutPaciente.jsx';
 import Landing from './pages/Landing.jsx';
 import Login from './pages/Login.jsx';
 import RegistroPaciente from './pages/RegistroPaciente.jsx';
+import ActivarCuenta from './pages/ActivarCuenta.jsx';
 import DashboardMedico from './pages/medico/DashboardMedico.jsx';
+import Hoy from './pages/medico/Hoy.jsx';
 import Pacientes from './pages/medico/Pacientes.jsx';
 import PacienteDetalle from './pages/medico/PacienteDetalle.jsx';
 import Agenda from './pages/medico/Agenda.jsx';
@@ -57,6 +59,7 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/registro" element={<RegistroPaciente />} />
+      <Route path="/activar-cuenta" element={<ActivarCuenta />} />
 
       <Route
         path="/medico"
@@ -66,7 +69,9 @@ export default function App() {
           </RutaProtegida>
         }
       >
-        <Route index element={<DashboardMedico />} />
+        <Route index element={<Navigate to="hoy" replace />} />
+        <Route path="hoy" element={<Hoy />} />
+        <Route path="resumen" element={<DashboardMedico />} />
         <Route path="pacientes" element={<Pacientes />} />
         <Route path="pacientes/:id" element={<PacienteDetalle />} />
         <Route path="agenda" element={<Agenda />} />

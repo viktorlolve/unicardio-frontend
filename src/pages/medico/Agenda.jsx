@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  ClipboardPlus,
   Clock3,
   Loader2,
   MapPin,
@@ -18,6 +19,7 @@ import Badge from '../../components/Badge.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import Modal from '../../components/Modal.jsx';
 import { Cargando, ErrorEstado } from '../../components/Cargando.jsx';
+import RegistrarEstudioModal from '../../components/estudios/RegistrarEstudioModal.jsx';
 import { useAuth } from '../../hooks/useAuth.jsx';
 import { useFetch } from '../../hooks/useFetch.js';
 import { useToast } from '../../hooks/useToast.jsx';
@@ -46,6 +48,7 @@ export default function Agenda() {
   const [medicoId, setMedicoId] = useState('');
   const [cancelando, setCancelando] = useState(null);
   const [accionando, setAccionando] = useState(null);
+  const [registro, setRegistro] = useState(null);
 
   const { datos: medicos } = useFetch('/medicos', { activo: esStaff });
   const ruta = `/citas/agenda?fecha=${fecha}${medicoId ? `&medico_id=${medicoId}` : ''}`;
@@ -71,6 +74,24 @@ export default function Agenda() {
   };
 
   const ocupado = (cita, tipo) => accionando === `${cita.id}:${tipo}`;
+
+  const abrirRegistro = (cita) => {
+    const pacienteId = cita.paciente?.id ?? cita.paciente_id ?? null;
+    if (!pacienteId) return;
+    setRegistro({
+      paciente: {
+        id: pacienteId,
+        nombre: cita.paciente?.nombre ?? 'Paciente',
+      },
+      medicoId: cita.medico_id ?? cita.medico?.id ?? null,
+      fecha: fechaInput(cita.fecha_hora) || fecha,
+    });
+  };
+
+  const alGuardarEstudio = () => {
+    setRegistro(null);
+    notificar('Estudio registrado.');
+  };
 
   return (
     <div className="space-y-5">
@@ -318,6 +339,17 @@ export default function Agenda() {
                           </button>
                         )}
 
+                        {cita.paciente?.id && (
+                          <button
+                            type="button"
+                            onClick={() => abrirRegistro(cita)}
+                            className="btn-secondary btn-sm"
+                          >
+                            <ClipboardPlus size={14} />
+                            Registrar consulta
+                          </button>
+                        )}
+
                         {!activa && !cita.paciente?.id && (
                           <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-tinta/50">
                             <Clock3 size={12} />
@@ -383,6 +415,15 @@ export default function Agenda() {
           </div>
         </div>
       </Modal>
+
+      <RegistrarEstudioModal
+        abierto={Boolean(registro)}
+        onCerrar={() => setRegistro(null)}
+        paciente={registro?.paciente}
+        medicoId={registro?.medicoId}
+        fecha={registro?.fecha}
+        onGuardado={alGuardarEstudio}
+      />
     </div>
   );
 }

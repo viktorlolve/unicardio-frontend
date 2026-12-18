@@ -56,7 +56,7 @@ export default function LayoutPaciente() {
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
           <Link to="/paciente" aria-label="Inicio">
             <Logo compacto className="sm:hidden" />
-            <Logo className="hidden sm:flex" />
+            <Logo className="hidden sm:block" />
           </Link>
 
           <nav className="ml-4 hidden items-center gap-0.5 lg:flex" aria-label="Navegación del paciente">

@@ -108,10 +108,17 @@ export default function PacienteDetalle() {
   } = useFetch(`/pacientes/${id}/historial`, {
     activo: esMedico && tab === 'historial',
   });
-  const { datos: tiposEstudio } = useFetch(
-    '/tipos-estudio?incluir_inactivos=true',
-    { activo: esMedico && (modalEstudio || Boolean(estudioEditar)) }
-  );
+  const rutaTipos = useMemo(() => {
+    const parametros = new URLSearchParams({
+      ordenar_por_uso: 'true',
+      incluir_inactivos: 'true',
+    });
+    if (usuario?.medico?.id) parametros.set('medico_id', usuario.medico.id);
+    return `/tipos-estudio?${parametros.toString()}`;
+  }, [usuario?.medico?.id]);
+  const { datos: tiposEstudio } = useFetch(rutaTipos, {
+    activo: esMedico && (modalEstudio || Boolean(estudioEditar)),
+  });
 
   const tabs = esMedico ? [TABS[0], ...TABS_MEDICO, ...TABS.slice(1)] : TABS;
   const estudiosHistorial = historial?.estudios ?? [];

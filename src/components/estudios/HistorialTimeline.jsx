@@ -1,19 +1,23 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import {
   Activity,
   CalendarDays,
   ChevronDown,
   ChevronUp,
+  Download,
   Eye,
   EyeOff,
   FileHeart,
   FlaskConical,
+  Loader2,
   Pencil,
   ScanHeart,
   Stethoscope,
 } from 'lucide-react';
 import Badge from '../Badge.jsx';
 import EmptyState from '../EmptyState.jsx';
+import { apiBlob } from '../../services/api.js';
+import { useToast } from '../../hooks/useToast.jsx';
 import { configCategoriaEstudio, configEstadoExamen } from '../../data/estados.js';
 import { fechaMedia, rangoReferencia } from '../../utils/formato.js';
 
@@ -29,8 +33,60 @@ export function configCategoria(categoria) {
   return configCategoriaEstudio(categoria);
 }
 
+/** Agrupa resultados por sección y por grupo, conservando el orden definido. */
+function agruparResultados(resultados = []) {
+  const secciones = [];
+  const porSeccion = new Map();
+  for (const resultado of resultados) {
+    const parametro = resultado.parametro ?? {};
+    const claveSeccion = parametro.seccion ?? '';
+    let seccion = porSeccion.get(claveSeccion);
+    if (!seccion) {
+      seccion = { titulo: claveSeccion || null, items: [], porGrupo: new Map() };
+      porSeccion.set(claveSeccion, seccion);
+      secciones.push(seccion);
+    }
+
+    const claveGrupo = parametro.grupo ?? '';
+    if (!claveGrupo) {
+      seccion.items.push({ tipo: 'campo', resultado });
+      continue;
+    }
+
+    let grupo = seccion.porGrupo.get(claveGrupo);
+    if (!grupo) {
+      grupo = { tipo: 'grupo', titulo: claveGrupo, resultados: [] };
+      seccion.porGrupo.set(claveGrupo, grupo);
+      seccion.items.push(grupo);
+    }
+    grupo.resultados.push(resultado);
+  }
+  return secciones;
+}
+
 export default function HistorialTimeline({ estudios = [], onEditar, editable = false }) {
+  const { notificar } = useToast();
   const [abiertos, setAbiertos] = useState(() => new Set());
+  const [descargando, setDescargando] = useState(null);
+
+  const descargarPdf = async (estudio) => {
+    setDescargando(estudio.id);
+    try {
+      const { blob, nombre } = await apiBlob(`/estudios/${estudio.id}/pdf`);
+      const url = URL.createObjectURL(blob);
+      const enlace = document.createElement('a');
+      enlace.href = url;
+      enlace.download = nombre || `estudio-${estudio.id}.pdf`;
+      document.body.appendChild(enlace);
+      enlace.click();
+      enlace.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    } catch (err) {
+      notificar(err.message, 'error');
+    } finally {
+      setDescargando(null);
+    }
+  };
 
   const alternar = (id) => {
     setAbiertos((previos) => {
@@ -61,9 +117,10 @@ export default function HistorialTimeline({ estudios = [], onEditar, editable = 
         const Icono = ICONOS_CATEGORIA[estudio.tipo?.categoria] || FileHeart;
         const abierto = abiertos.has(estudio.id);
         const visible = estudio.visible_para_paciente !== false;
-        const fuera = (estudio.resultados ?? []).filter(
-          (resultado) => resultado.fuera_de_rango
-        ).length;
+        const resultados = estudio.resultados ?? [];
+        const hayResultados = resultados.length > 0;
+        const secciones = hayResultados ? agruparResultados(resultados) : [];
+        const fuera = resultados.filter((resultado) => resultado.fuera_de_rango).length;
 
         return (
           <article
@@ -107,7 +164,22 @@ export default function HistorialTimeline({ estudios = [], onEditar, editable = 
                 </div>
               </div>
 
-              <div className="flex shrink-0 items-center gap-2 self-start sm:self-auto">
+              <div className="flex shrink-0 flex-wrap items-center gap-2 self-start sm:self-auto">
+                {hayResultados && (
+                  <button
+                    type="button"
+                    onClick={() => descargarPdf(estudio)}
+                    className="btn-secondary btn-sm"
+                    disabled={descargando === estudio.id}
+                  >
+                    {descargando === estudio.id ? (
+                      <Loader2 size={13} className="animate-spin" />
+                    ) : (
+                      <Download size={13} />
+                    )}
+                    PDF
+                  </button>
+                )}
                 {editable && onEditar && (
                   <button
                     type="button"
@@ -132,7 +204,7 @@ export default function HistorialTimeline({ estudios = [], onEditar, editable = 
 
             {abierto && (
               <div className="border-t border-linea/70">
-                {(estudio.resultados ?? []).length > 0 ? (
+                {hayResultados ? (
                   <div className="overflow-x-auto">
                     <table className="tabla min-w-[560px]">
                       <thead>
@@ -144,40 +216,75 @@ export default function HistorialTimeline({ estudios = [], onEditar, editable = 
                         </tr>
                       </thead>
                       <tbody>
-                        {estudio.resultados.map((resultado) => (
-                          <tr key={resultado.id}>
-                            <td className="text-sm font-medium text-tinta">
-                              {resultado.parametro?.nombre_parametro}
-                            </td>
-                            <td className="text-right">
-                              <span
-                                className={`dato-clinico text-sm font-medium ${
-                                  resultado.fuera_de_rango
-                                    ? 'text-alerta-clinica'
-                                    : 'text-tinta'
-                                }`}
-                              >
-                                {resultado.valor}
-                              </span>
-                              {resultado.fuera_de_rango && (
-                                <span
-                                  className="ml-1.5 text-sm text-alerta-clinica"
-                                  aria-label="Fuera de rango"
+                        {secciones.map((seccion, indiceSeccion) => (
+                          <Fragment key={`${seccion.titulo ?? 'sin-titulo'}-${indiceSeccion}`}>
+                            {seccion.titulo && (
+                              <tr>
+                                <td
+                                  colSpan={4}
+                                  className="bg-papel/70 text-xs font-bold uppercase tracking-wide text-carmesi"
                                 >
-                                  ⚠
-                                </span>
-                              )}
-                            </td>
-                            <td className="dato-clinico text-right text-xs text-tinta/60">
-                              {resultado.parametro?.unidad || '—'}
-                            </td>
-                            <td className="dato-clinico text-right text-xs text-tinta/60">
-                              {rangoReferencia(
-                                resultado.parametro?.rango_referencia_min,
-                                resultado.parametro?.rango_referencia_max
-                              )}
-                            </td>
-                          </tr>
+                                  {seccion.titulo}
+                                </td>
+                              </tr>
+                            )}
+                            {seccion.items.map((item) =>
+                              item.tipo === 'campo' ? (
+                                <tr key={item.resultado.id}>
+                                  <td className="text-sm font-medium text-tinta">
+                                    {item.resultado.parametro?.nombre_parametro}
+                                  </td>
+                                  <td className="text-right">
+                                    <span
+                                      className={`dato-clinico text-sm font-medium ${
+                                        item.resultado.fuera_de_rango
+                                          ? 'text-alerta-clinica'
+                                          : 'text-tinta'
+                                      }`}
+                                    >
+                                      {item.resultado.valor}
+                                    </span>
+                                    {item.resultado.fuera_de_rango && (
+                                      <span
+                                        className="ml-1.5 text-sm text-alerta-clinica"
+                                        aria-label="Fuera de rango"
+                                      >
+                                        ⚠
+                                      </span>
+                                    )}
+                                  </td>
+                                  <td className="dato-clinico text-right text-xs text-tinta/60">
+                                    {item.resultado.parametro?.unidad || '—'}
+                                  </td>
+                                  <td className="dato-clinico text-right text-xs text-tinta/60">
+                                    {rangoReferencia(
+                                      item.resultado.parametro?.rango_referencia_min,
+                                      item.resultado.parametro?.rango_referencia_max
+                                    )}
+                                  </td>
+                                </tr>
+                              ) : (
+                                <tr key={`grupo-${item.titulo}`}>
+                                  <td className="text-sm font-medium text-tinta">
+                                    {item.titulo}
+                                  </td>
+                                  <td colSpan={3} className="text-right">
+                                    <span
+                                      className={`dato-clinico text-sm font-medium ${
+                                        item.resultados.some((r) => r.fuera_de_rango)
+                                          ? 'text-alerta-clinica'
+                                          : 'text-tinta'
+                                      }`}
+                                    >
+                                      {item.resultados
+                                        .map((resultado) => resultado.valor)
+                                        .join(' · ')}
+                                    </span>
+                                  </td>
+                                </tr>
+                              )
+                            )}
+                          </Fragment>
                         ))}
                       </tbody>
                     </table>

@@ -1,5 +1,14 @@
-const CACHE = 'unicardioha-v1';
-const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icono.svg'];
+const CACHE = 'unicardioha-v3';
+const SHELL = [
+  '/',
+  '/index.html',
+  '/manifest.webmanifest',
+  '/favicon.ico',
+  '/logo-claro.png',
+  '/logo-oscuro.png',
+  '/minilogo.jpg',
+  '/minilogocolor.png',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -34,8 +43,10 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(event.request)
       .then((response) => {
-        const copia = response.clone();
-        caches.open(CACHE).then((cache) => cache.put(event.request, copia));
+        if (response.ok) {
+          const copia = response.clone();
+          caches.open(CACHE).then((cache) => cache.put(event.request, copia));
+        }
         return response;
       })
       .catch(() =>

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   Check,
   ChevronRight,
+  ClipboardPlus,
   Copy,
   Loader2,
   Lock,
@@ -33,6 +34,13 @@ const FORMULARIO_INICIAL = {
   compartir_con_otros_medicos: false,
 };
 
+const PREREGISTRO_INICIAL = {
+  nombre: '',
+  cedula: '',
+  telefono: '',
+  email: '',
+};
+
 export default function Pacientes() {
   const { usuario, esMedico } = useAuth();
   const { notificar } = useToast();
@@ -47,6 +55,12 @@ export default function Pacientes() {
   const [errorFormulario, setErrorFormulario] = useState('');
   const [creado, setCreado] = useState(null);
   const [copiado, setCopiado] = useState(false);
+  const [modalPreAbierto, setModalPreAbierto] = useState(false);
+  const [formPre, setFormPre] = useState(PREREGISTRO_INICIAL);
+  const [creandoPre, setCreandoPre] = useState(false);
+  const [errorPre, setErrorPre] = useState('');
+  const [preCreado, setPreCreado] = useState(null);
+  const [enlaceCopiado, setEnlaceCopiado] = useState(false);
 
   const pacientes = datos ?? [];
   const listaMedicos = medicos ?? [];
@@ -150,6 +164,74 @@ export default function Pacientes() {
     }
   };
 
+  const abrirModalPre = () => {
+    setFormPre(PREREGISTRO_INICIAL);
+    setErrorPre('');
+    setPreCreado(null);
+    setEnlaceCopiado(false);
+    setModalPreAbierto(true);
+  };
+
+  const cerrarModalPre = () => {
+    if (creandoPre) return;
+    setModalPreAbierto(false);
+    setFormPre(PREREGISTRO_INICIAL);
+    setErrorPre('');
+    setPreCreado(null);
+    recargar(true);
+  };
+
+  const cambiarCampoPre = (campo, valor) => {
+    setFormPre((previo) => ({ ...previo, [campo]: valor }));
+    if (errorPre) setErrorPre('');
+  };
+
+  const crearPreRegistro = async (evento) => {
+    evento.preventDefault();
+    if (formPre.nombre.trim().length < 3) {
+      setErrorPre('Ingrese el nombre completo del paciente.');
+      return;
+    }
+    if (!formPre.cedula.trim()) {
+      setErrorPre('Ingrese la cédula del paciente.');
+      return;
+    }
+
+    setCreandoPre(true);
+    setErrorPre('');
+    try {
+      const body = {
+        nombre: formPre.nombre.trim(),
+        cedula: formPre.cedula.trim(),
+        telefono: formPre.telefono.trim(),
+      };
+      if (formPre.email.trim()) body.email = formPre.email.trim();
+      const respuesta = await api('/pacientes/pre-registro', {
+        method: 'POST',
+        body,
+      });
+      setPreCreado(respuesta);
+      notificar('Ficha pre-registrada correctamente.');
+      recargar(true);
+    } catch (err) {
+      setErrorPre(err.message);
+    } finally {
+      setCreandoPre(false);
+    }
+  };
+
+  const copiarEnlaceActivacion = async () => {
+    const enlace = `${window.location.origin}/activar-cuenta`;
+    try {
+      await navigator.clipboard.writeText(enlace);
+      setEnlaceCopiado(true);
+      notificar('Enlace de activación copiado.', 'info');
+      setTimeout(() => setEnlaceCopiado(false), 2500);
+    } catch {
+      notificar('No se pudo copiar el enlace.', 'error');
+    }
+  };
+
   return (
     <div className="space-y-5">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -163,10 +245,16 @@ export default function Pacientes() {
             {conTratamiento} en tratamiento activo
           </p>
         </div>
-        <button type="button" onClick={abrirModal} className="btn-primary self-start sm:self-auto">
-          <UserPlus size={16} />
-          Nuevo paciente
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <button type="button" onClick={abrirModalPre} className="btn-secondary">
+            <ClipboardPlus size={16} />
+            Pre-registrar paciente
+          </button>
+          <button type="button" onClick={abrirModal} className="btn-primary">
+            <UserPlus size={16} />
+            Nuevo paciente
+          </button>
+        </div>
       </header>
 
       <div className="card p-3 sm:p-4">
@@ -562,6 +650,165 @@ export default function Pacientes() {
               <button type="submit" disabled={creando} className="btn-primary">
                 {creando ? <Loader2 size={16} className="animate-spin" /> : <UserPlus size={16} />}
                 {creando ? 'Creando…' : 'Crear paciente'}
+              </button>
+            </div>
+          </form>
+        )}
+      </Modal>
+
+      <Modal
+        abierto={modalPreAbierto}
+        onCerrar={cerrarModalPre}
+        titulo={preCreado ? 'Ficha pre-registrada' : 'Pre-registrar paciente'}
+        descripcion={
+          preCreado
+            ? 'El paciente ya puede activar su cuenta cuando lo desee.'
+            : 'Cree la ficha clínica sin contraseña. El paciente definirá su propia contraseña al activar su cuenta.'
+        }
+      >
+        {preCreado ? (
+          <div className="space-y-4">
+            <div className="flex items-center gap-3 rounded-2xl bg-papel px-4 py-3 ring-1 ring-linea">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-cat-consulta-bg text-cat-consulta ring-1 ring-inset ring-cat-consulta/15">
+                <Check size={20} />
+              </span>
+              <div>
+                <p className="text-sm font-semibold text-tinta">
+                  {preCreado.paciente?.nombre || formPre.nombre}
+                </p>
+                <p className="mt-0.5 text-xs text-tinta/55">
+                  Cédula {preCreado.usuario?.cedula || formPre.cedula} · Cuenta pendiente
+                  de activación
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-linea bg-papel p-4">
+              <p className="flex items-center gap-1.5 text-[11px] font-semibold text-tinta/60">
+                <ShieldCheck size={13} />
+                ¿Cómo accede el paciente?
+              </p>
+              <p className="mt-2 text-xs leading-relaxed text-tinta/65">
+                Indíquele que entre a la página de activación con su cédula y cree su
+                contraseña. El personal de la unidad nunca define la contraseña del
+                paciente.
+              </p>
+              <button
+                type="button"
+                onClick={copiarEnlaceActivacion}
+                className="btn-secondary btn-sm mt-3 w-full"
+              >
+                {enlaceCopiado ? <Check size={14} /> : <Copy size={14} />}
+                {enlaceCopiado ? 'Enlace copiado' : 'Copiar enlace de activación'}
+              </button>
+            </div>
+
+            <p className="text-xs leading-relaxed text-tinta/60">
+              {preCreado.mensaje ||
+                'El paciente debe activar su cuenta para acceder al portal.'}
+            </p>
+
+            <div className="flex justify-end">
+              <button type="button" onClick={cerrarModalPre} className="btn-primary">
+                Entendido
+              </button>
+            </div>
+          </div>
+        ) : (
+          <form onSubmit={crearPreRegistro} className="space-y-4">
+            <div>
+              <label className="label" htmlFor="pre-nombre">
+                Nombre completo
+              </label>
+              <input
+                id="pre-nombre"
+                className="input"
+                value={formPre.nombre}
+                onChange={(evento) => cambiarCampoPre('nombre', evento.target.value)}
+                placeholder="Nombre y apellido"
+                required
+              />
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="label" htmlFor="pre-cedula">
+                  Cédula
+                </label>
+                <input
+                  id="pre-cedula"
+                  className="input"
+                  value={formPre.cedula}
+                  onChange={(evento) => cambiarCampoPre('cedula', evento.target.value)}
+                  placeholder="V12345678"
+                  autoComplete="off"
+                  required
+                />
+              </div>
+              <div>
+                <label className="label" htmlFor="pre-telefono">
+                  Teléfono
+                </label>
+                <input
+                  id="pre-telefono"
+                  type="tel"
+                  className="input"
+                  value={formPre.telefono}
+                  onChange={(evento) => cambiarCampoPre('telefono', evento.target.value)}
+                  placeholder="+58 414-000-0000"
+                  autoComplete="off"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="label" htmlFor="pre-email">
+                Correo electrónico{' '}
+                <span className="font-normal text-tinta/45">(opcional)</span>
+              </label>
+              <input
+                id="pre-email"
+                type="email"
+                className="input"
+                value={formPre.email}
+                onChange={(evento) => cambiarCampoPre('email', evento.target.value)}
+                placeholder="paciente@correo.com"
+                autoComplete="off"
+              />
+              <p className="mt-1 text-[11px] text-tinta/50">
+                Si lo deja vacío, el paciente podrá agregarlo al activar su cuenta.
+              </p>
+            </div>
+
+            <div className="rounded-xl bg-papel px-4 py-3 text-[11px] leading-relaxed text-tinta/60 ring-1 ring-inset ring-linea">
+              No se crea contraseña. La cuenta nace desactivada y el paciente la activa
+              después con su cédula.
+            </div>
+
+            {errorPre && (
+              <p
+                role="alert"
+                className="flex items-start gap-1.5 text-sm font-medium text-alerta-clinica"
+              >
+                <span aria-hidden="true">⚠</span>
+                {errorPre}
+              </p>
+            )}
+
+            <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={cerrarModalPre}
+                disabled={creandoPre}
+                className="btn-secondary"
+              >
+                Cancelar
+              </button>
+              <button type="submit" disabled={creandoPre} className="btn-primary">
+                {creandoPre ? (
+                  <Loader2 size={16} className="animate-spin" />
+                ) : (
+                  <ClipboardPlus size={16} />
+                )}
+                {creandoPre ? 'Pre-registrando…' : 'Pre-registrar paciente'}
               </button>
             </div>
           </form>

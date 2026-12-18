@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
+  CalendarCheck2,
   CalendarDays,
   ChevronRight,
   FlaskConical,
@@ -26,7 +27,8 @@ import { useFetch } from '../hooks/useFetch.js';
 import { fechaLarga } from '../utils/formato.js';
 
 const NAV = [
-  { to: '/medico', etiqueta: 'Resumen', icono: LayoutDashboard, roles: ['medico', 'staff'], exacto: true },
+  { to: '/medico/hoy', etiqueta: 'Hoy', icono: CalendarCheck2, roles: ['medico', 'staff'] },
+  { to: '/medico/resumen', etiqueta: 'Resumen', icono: LayoutDashboard, roles: ['medico', 'staff'], exacto: true },
   { to: '/medico/pacientes', etiqueta: 'Pacientes', icono: Users, roles: ['medico', 'staff'] },
   { to: '/medico/agenda', etiqueta: 'Agenda', icono: CalendarDays, roles: ['medico', 'staff'], exacto: true },
   { to: '/medico/agenda/configuracion', etiqueta: 'Configurar agenda', icono: Settings, roles: ['medico', 'staff'] },
@@ -38,6 +40,7 @@ const NAV = [
 ];
 
 const TITULOS = [
+  { prefijo: '/medico/hoy', titulo: 'Hoy', sub: 'Citas médicas y de laboratorio' },
   { prefijo: '/medico/pacientes/', titulo: 'Expediente del paciente', sub: 'Historial clínico' },
   { prefijo: '/medico/pacientes', titulo: 'Pacientes', sub: 'Cartera de la unidad' },
   { prefijo: '/medico/agenda/configuracion', titulo: 'Configurar agenda', sub: 'Plantilla semanal y bloqueos' },
@@ -47,6 +50,7 @@ const TITULOS = [
   { prefijo: '/medico/tipos-estudio', titulo: 'Tipos de estudio', sub: 'Catálogo del motor clínico' },
   { prefijo: '/medico/usuarios', titulo: 'Usuarios', sub: 'Cuentas del equipo clínico' },
   { prefijo: '/medico/chat', titulo: 'Mensajes', sub: 'Comunicación con pacientes' },
+  { prefijo: '/medico/resumen', titulo: 'Resumen', sub: 'Vista general de la unidad' },
   { prefijo: '/medico', titulo: 'Resumen', sub: 'Vista general de la unidad' },
 ];
 

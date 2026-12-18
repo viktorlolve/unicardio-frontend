@@ -55,7 +55,18 @@ export function fechaMedia(valor = new Date()) {
 }
 
 export function fechaCorta(valor = new Date()) {
-  return formatear(valor, { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const fecha = fechaDesde(valor);
+  if (!fecha) return '—';
+  const partes = new Intl.DateTimeFormat('es-VE', {
+    timeZone: TZ,
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  }).formatToParts(fecha);
+  const dia = partes.find((p) => p.type === 'day')?.value;
+  const mes = partes.find((p) => p.type === 'month')?.value;
+  const anio = partes.find((p) => p.type === 'year')?.value;
+  return `${dia}/${mes}/${anio}`;
 }
 
 export function hora(valor) {

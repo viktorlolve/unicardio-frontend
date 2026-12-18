@@ -45,6 +45,8 @@ const CAMPO_VACIO = {
   rango_min: '',
   rango_max: '',
   opciones: '',
+  seccion: '',
+  grupo: '',
 };
 
 const FORM_VACIO = {
@@ -78,6 +80,8 @@ function campoSegunTipo(tipo = {}) {
     rango_max:
       tipo.rango_max === null || tipo.rango_max === undefined ? '' : String(tipo.rango_max),
     opciones: Array.isArray(tipo.opciones) ? tipo.opciones.join(', ') : '',
+    seccion: tipo.seccion ?? '',
+    grupo: tipo.grupo ?? '',
   };
 }
 
@@ -204,6 +208,8 @@ export default function TiposEstudioAdmin() {
                 .map((opcion) => opcion.trim())
                 .filter(Boolean)
             : undefined,
+        seccion: campo.seccion.trim() || undefined,
+        grupo: campo.grupo.trim() || undefined,
       }));
 
     const claves = new Set();
@@ -611,6 +617,28 @@ export default function TiposEstudioAdmin() {
                             cambiarCampo(indice, 'clave', evento.target.value)
                           }
                           placeholder="fraccion_eyeccion"
+                        />
+                      </div>
+                      <div>
+                        <label className="label">Sección (opcional)</label>
+                        <input
+                          className="input"
+                          value={campo.seccion}
+                          onChange={(evento) =>
+                            cambiarCampo(indice, 'seccion', evento.target.value)
+                          }
+                          placeholder="Ej. Hemograma de Schilling"
+                        />
+                      </div>
+                      <div>
+                        <label className="label">Grupo en PDF (opcional)</label>
+                        <input
+                          className="input"
+                          value={campo.grupo}
+                          onChange={(evento) =>
+                            cambiarCampo(indice, 'grupo', evento.target.value)
+                          }
+                          placeholder="Ej. Serie eritrocitaria (glóbulos rojos)"
                         />
                       </div>
                       <div>

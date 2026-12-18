@@ -85,7 +85,7 @@ export default function Landing() {
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
           <Link to="/" aria-label="Inicio UnicardioHA">
             <Logo compacto className="sm:hidden" />
-            <Logo className="hidden sm:flex" />
+            <Logo className="hidden sm:block" />
           </Link>
 
           <nav

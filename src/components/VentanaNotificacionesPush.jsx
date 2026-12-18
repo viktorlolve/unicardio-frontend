@@ -100,12 +100,43 @@ export default function VentanaNotificacionesPush({ fija = true }) {
     }
   };
 
+  // Cerrar al pulsar fuera del aviso (sobre el telón) o con la tecla Esc.
+  // Tiene el mismo efecto que "Ahora no": pospone para esta sesión.
+  const cerrar = () => {
+    posponer();
+  };
+
+  useEffect(() => {
+    if (!visible) return undefined;
+
+    const overflowAnterior = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const alPresionar = (evento) => {
+      if (evento.key === 'Escape') cerrar();
+    };
+    window.addEventListener('keydown', alPresionar);
+
+    return () => {
+      document.body.style.overflow = overflowAnterior;
+      window.removeEventListener('keydown', alPresionar);
+    };
+  }, [visible, cerrar]);
+
   return (
-    <BarraInferior
-      abierto={visible}
-      fija={fija}
-      etiqueta="Activar notificaciones push"
-    >
+    <>
+      {visible && (
+        <div
+          className="fixed inset-0 z-50 bg-tinta/45 backdrop-blur-[2px]"
+          onClick={cerrar}
+          aria-hidden="true"
+        />
+      )}
+      <BarraInferior
+        abierto={visible}
+        fija={fija}
+        etiqueta="Activar notificaciones push"
+      >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-2.5">
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-cat-biometria-bg text-cat-biometria ring-1 ring-inset ring-cat-biometria/20">
@@ -145,6 +176,7 @@ export default function VentanaNotificacionesPush({ fija = true }) {
           </button>
         </div>
       </div>
-    </BarraInferior>
+      </BarraInferior>
+    </>
   );
 }

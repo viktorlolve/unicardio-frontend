@@ -328,8 +328,14 @@ export default function RegistroPaciente() {
             </form>
 
             <p className="mt-4 text-center text-[11px] leading-relaxed text-tinta/50">
-              Si ya fue registrado por la unidad, use la cédula y la contraseña temporal que
-              le entregaron.
+              Si la unidad ya creó su ficha, no necesita llenar este formulario:{' '}
+              <Link
+                to="/activar-cuenta"
+                className="font-bold text-carmesi transition hover:text-carmesi-oscuro"
+              >
+                active su cuenta con su cédula
+              </Link>
+              .
             </p>
           </section>
         </div>
