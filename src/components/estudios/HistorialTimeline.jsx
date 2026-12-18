@@ -16,8 +16,8 @@ import {
 } from 'lucide-react';
 import Badge from '../Badge.jsx';
 import EmptyState from '../EmptyState.jsx';
-import { apiBlob } from '../../services/api.js';
 import { useToast } from '../../hooks/useToast.jsx';
+import { descargarPdfEstudio } from '../../utils/descargarPdf.js';
 import { configCategoriaEstudio, configEstadoExamen } from '../../data/estados.js';
 import { fechaMedia, rangoReferencia } from '../../utils/formato.js';
 
@@ -72,15 +72,7 @@ export default function HistorialTimeline({ estudios = [], onEditar, editable = 
   const descargarPdf = async (estudio) => {
     setDescargando(estudio.id);
     try {
-      const { blob, nombre } = await apiBlob(`/estudios/${estudio.id}/pdf`);
-      const url = URL.createObjectURL(blob);
-      const enlace = document.createElement('a');
-      enlace.href = url;
-      enlace.download = nombre || `estudio-${estudio.id}.pdf`;
-      document.body.appendChild(enlace);
-      enlace.click();
-      enlace.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      await descargarPdfEstudio(estudio);
     } catch (err) {
       notificar(err.message, 'error');
     } finally {

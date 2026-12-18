@@ -6,7 +6,9 @@ import {
   ChevronDown,
   ChevronUp,
   Clock3,
+  Download,
   FlaskConical,
+  Loader2,
   Plus,
   Search,
   Upload,
@@ -19,7 +21,9 @@ import { Cargando, ErrorEstado } from '../../components/Cargando.jsx';
 import FormularioResultados from '../../components/laboratorio/FormularioResultados.jsx';
 import SolicitarExamen from '../../components/laboratorio/SolicitarExamen.jsx';
 import { useFetch } from '../../hooks/useFetch.js';
+import { useToast } from '../../hooks/useToast.jsx';
 import { configEstadoExamen } from '../../data/estados.js';
+import { descargarPdfEstudio } from '../../utils/descargarPdf.js';
 import { fechaMedia, rangoReferencia } from '../../utils/formato.js';
 
 const FILTROS = [
@@ -30,13 +34,26 @@ const FILTROS = [
 
 export default function Laboratorio() {
   const { datos, cargando, error, recargar } = useFetch('/laboratorio/examenes');
+  const { notificar } = useToast();
   const [filtro, setFiltro] = useState('todos');
   const [busqueda, setBusqueda] = useState('');
   const [modalSolicitar, setModalSolicitar] = useState(false);
   const [examenCargar, setExamenCargar] = useState(null);
   const [abiertos, setAbiertos] = useState(() => new Set());
+  const [descargandoPdf, setDescargandoPdf] = useState(null);
 
   const examenes = datos ?? [];
+
+  const descargarPdf = async (examen) => {
+    setDescargandoPdf(examen.id);
+    try {
+      await descargarPdfEstudio(examen);
+    } catch (err) {
+      notificar(err.message, 'error');
+    } finally {
+      setDescargandoPdf(null);
+    }
+  };
 
   const conteos = useMemo(
     () => ({
@@ -272,15 +289,32 @@ export default function Laboratorio() {
                           Cargar resultados
                         </button>
                       ) : (
-                        <button
-                          type="button"
-                          onClick={() => alternar(examen.id)}
-                          className="btn-secondary btn-sm"
-                          aria-expanded={abierto}
-                        >
-                          {abierto ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                          {abierto ? 'Ocultar resultados' : 'Ver resultados'}
-                        </button>
+                        <>
+                          {examen.resultados.length > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => descargarPdf(examen)}
+                              className="btn-secondary btn-sm"
+                              disabled={descargandoPdf === examen.id}
+                            >
+                              {descargandoPdf === examen.id ? (
+                                <Loader2 size={14} className="animate-spin" />
+                              ) : (
+                                <Download size={14} />
+                              )}
+                              PDF
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => alternar(examen.id)}
+                            className="btn-secondary btn-sm"
+                            aria-expanded={abierto}
+                          >
+                            {abierto ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                            {abierto ? 'Ocultar resultados' : 'Ver resultados'}
+                          </button>
+                        </>
                       )}
                     </div>
                   </div>

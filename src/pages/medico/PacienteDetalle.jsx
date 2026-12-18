@@ -42,6 +42,7 @@ import {
   configEstadoTratamiento,
   configTipoDocumento,
 } from '../../data/estados.js';
+import { descargarPdfEstudio } from '../../utils/descargarPdf.js';
 import {
   diaNumeroYMD,
   diaSemanaYMD,
@@ -99,6 +100,7 @@ export default function PacienteDetalle() {
   const [modalEstudio, setModalEstudio] = useState(false);
   const [tipoEstudioId, setTipoEstudioId] = useState('');
   const [estudioEditar, setEstudioEditar] = useState(null);
+  const [descargandoPdf, setDescargandoPdf] = useState(null);
 
   const {
     datos: historial,
@@ -216,6 +218,17 @@ export default function PacienteDetalle() {
       notificar(err.message, 'error');
     } finally {
       setActualizandoShare(false);
+    }
+  };
+
+  const descargarPdf = async (examen) => {
+    setDescargandoPdf(examen.id);
+    try {
+      await descargarPdfEstudio(examen);
+    } catch (err) {
+      notificar(err.message, 'error');
+    } finally {
+      setDescargandoPdf(null);
     }
   };
 
@@ -972,16 +985,34 @@ export default function PacienteDetalle() {
                         {fechaMedia(examen.fecha)} · Solicitó {examen.solicitante?.nombre}
                       </p>
                     </div>
-                    {examen.estado === 'pendiente' && (esMedico || esStaff) && (
-                      <button
-                        type="button"
-                        onClick={() => setExamenCargar(examen)}
-                        className="btn-primary btn-sm"
-                      >
-                        <Upload size={14} />
-                        Cargar resultados
-                      </button>
-                    )}
+                    <div className="flex shrink-0 flex-wrap items-center gap-2">
+                      {examen.estado === 'pendiente' && (esMedico || esStaff) && (
+                        <button
+                          type="button"
+                          onClick={() => setExamenCargar(examen)}
+                          className="btn-primary btn-sm"
+                        >
+                          <Upload size={14} />
+                          Cargar resultados
+                        </button>
+                      )}
+                      {examen.estado !== 'pendiente' &&
+                        examen.resultados.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => descargarPdf(examen)}
+                            className="btn-secondary btn-sm"
+                            disabled={descargandoPdf === examen.id}
+                          >
+                            {descargandoPdf === examen.id ? (
+                              <Loader2 size={14} className="animate-spin" />
+                            ) : (
+                              <Download size={14} />
+                            )}
+                            PDF
+                          </button>
+                        )}
+                    </div>
                   </div>
 
                   {examen.resultados.length > 0 ? (
