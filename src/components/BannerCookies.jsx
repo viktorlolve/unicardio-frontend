@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Cookie } from 'lucide-react';
-import BarraInferior from './BarraInferior.jsx';
+import BarraAvisoInferior from './BarraAvisoInferior.jsx';
 
 export const COOKIES_CLAVE = 'unicardioha_cookies_estado';
 
@@ -29,7 +29,7 @@ export default function BannerCookies({ fija = true }) {
   };
 
   return (
-    <BarraInferior abierto={visible} fija={fija} etiqueta="Preferencia de cookies">
+    <BarraAvisoInferior abierto={visible} fija={fija} etiqueta="Preferencia de cookies">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-2.5">
           <Cookie size={18} className="mt-0.5 shrink-0 text-carmesi" />
@@ -56,6 +56,6 @@ export default function BannerCookies({ fija = true }) {
           </button>
         </div>
       </div>
-    </BarraInferior>
+    </BarraAvisoInferior>
   );
 }

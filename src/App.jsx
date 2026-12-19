@@ -27,6 +27,7 @@ import MiTratamiento from './pages/paciente/MiTratamiento.jsx';
 import MisEstudios from './pages/paciente/MisEstudios.jsx';
 import MiComposicionCorporal from './pages/paciente/MiComposicionCorporal.jsx';
 import ChatPaciente from './pages/paciente/ChatPaciente.jsx';
+import MenuPaciente from './pages/paciente/MenuPaciente.jsx';
 
 function RutaProtegida({ roles, children }) {
   const { usuario, cargando } = useAuth();
@@ -102,6 +103,7 @@ export default function App() {
         <Route path="composicion-corporal" element={<MiComposicionCorporal />} />
         <Route path="resultados" element={<Navigate to="/paciente/estudios" replace />} />
         <Route path="chat" element={<ChatPaciente />} />
+        <Route path="menu" element={<MenuPaciente />} />
       </Route>
 
       <Route path="/" element={<Landing />} />

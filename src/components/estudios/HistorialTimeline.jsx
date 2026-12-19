@@ -21,7 +21,7 @@ import { descargarPdfEstudio } from '../../utils/descargarPdf.js';
 import { configCategoriaEstudio, configEstadoExamen } from '../../data/estados.js';
 import { fechaMedia, rangoReferencia } from '../../utils/formato.js';
 
-const ICONOS_CATEGORIA = {
+export const ICONOS_CATEGORIA = {
   laboratorio: FlaskConical,
   imagen: ScanHeart,
   consulta: Stethoscope,
@@ -30,7 +30,10 @@ const ICONOS_CATEGORIA = {
 };
 
 export function configCategoria(categoria) {
-  return configCategoriaEstudio(categoria);
+  return {
+    ...configCategoriaEstudio(categoria),
+    icono: ICONOS_CATEGORIA[categoria] ?? ICONOS_CATEGORIA.otro,
+  };
 }
 
 /** Agrupa resultados por sección y por grupo, conservando el orden definido. */

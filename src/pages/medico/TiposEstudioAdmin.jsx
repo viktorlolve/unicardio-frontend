@@ -332,7 +332,7 @@ export default function TiposEstudioAdmin() {
         <div className="grid gap-3 lg:grid-cols-2">
           {filtrados.map((tipo) => {
             const categoria = configCategoria(tipo.categoria);
-            const Icono = categoria.icono;
+            const Icono = categoria.icono ?? Layers;
             const activo = tipo.activo !== false;
             const campos = Array.isArray(tipo.definicion_campos)
               ? tipo.definicion_campos

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BellRing, Loader2 } from 'lucide-react';
-import BarraInferior from './BarraInferior.jsx';
+import BarraAvisoInferior from './BarraAvisoInferior.jsx';
 import { PUSH_SESION_KEY, useAuth } from '../hooks/useAuth.jsx';
 import { useToast } from '../hooks/useToast.jsx';
 import { api } from '../services/api.js';
@@ -132,7 +132,7 @@ export default function VentanaNotificacionesPush({ fija = true }) {
           aria-hidden="true"
         />
       )}
-      <BarraInferior
+      <BarraAvisoInferior
         abierto={visible}
         fija={fija}
         etiqueta="Activar notificaciones push"
@@ -176,7 +176,7 @@ export default function VentanaNotificacionesPush({ fija = true }) {
           </button>
         </div>
       </div>
-      </BarraInferior>
+      </BarraAvisoInferior>
     </>
   );
 }
