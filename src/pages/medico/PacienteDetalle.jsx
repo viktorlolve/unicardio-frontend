@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
+  AlertTriangle,
   ArrowLeft,
+  Briefcase,
   Cake,
   CalendarDays,
   CheckCircle2,
@@ -14,6 +16,7 @@ import {
   Loader2,
   Lock,
   Mail,
+  MapPin,
   MessageCircle,
   Phone,
   Pill,
@@ -424,6 +427,102 @@ export default function PacienteDetalle() {
                 {datos?.medico_tratante?.nombre || 'Sin médico tratante'}
               </span>
             </div>
+
+            {/* Datos adicionales del registro */}
+            <div className="mt-4 grid gap-x-8 gap-y-2.5 text-xs sm:grid-cols-2 xl:grid-cols-4 border-t border-linea/60 pt-4">
+              {datos?.tratamiento_honorifico && (
+                <span className="flex items-center gap-2 truncate text-tinta/65">
+                  <UserRound size={14} className="shrink-0 text-tinta/40" />
+                  <span className="dato-clinico font-medium">
+                    {datos.tratamiento_honorifico}
+                  </span>
+                </span>
+              )}
+              <span className="flex items-center gap-2 truncate text-tinta/65">
+                <span className="shrink-0 text-tinta/40">⚧</span>
+                <span className="dato-clinico font-medium">
+                  {datos?.genero || 'No especificado'}
+                </span>
+              </span>
+              <span className="flex items-center gap-2 truncate text-tinta/65 sm:col-span-2">
+                <MapPin size={14} className="shrink-0 text-tinta/40" />
+                {datos?.direccion || 'Sin dirección registrada'}
+              </span>
+              <span className="flex items-center gap-2 truncate text-tinta/65 sm:col-span-2">
+                <Briefcase size={14} className="shrink-0 text-tinta/40" />
+                <span className="dato-clinico font-medium">
+                  {datos?.sector_ocupacional || 'Sin sector registrado'}
+                </span>
+              </span>
+            </div>
+
+            {/* Alergias y cirugías */}
+            {(datos?.alergias?.length || datos?.cirugias?.length) && (
+              <>
+                <div className="mt-4 grid gap-x-8 gap-y-2.5 text-xs sm:grid-cols-2 xl:grid-cols-4 border-t border-linea/60 pt-4">
+                  <span className="flex items-center gap-2 truncate text-tinta/65 sm:col-span-2">
+                    <ShieldCheck size={14} className="shrink-0 text-tinta/40" />
+                    <span className="dato-clinico font-medium">
+                      {datos?.alergias?.length || 0} alergia(s)
+                    </span>
+                  </span>
+                  <span className="flex items-center gap-2 truncate text-tinta/65 sm:col-span-2">
+                    <FileHeart size={14} className="shrink-0 text-tinta/40" />
+                    <span className="dato-clinico font-medium">
+                      {datos?.cirugias?.length || 0} cirugía(s)
+                    </span>
+                  </span>
+                </div>
+
+                {datos?.alergias?.length && (
+                  <div className="mt-3 space-y-2">
+                    <p className="text-[10px] font-semibold text-tinta/50 uppercase tracking-wider">
+                      Alergias
+                    </p>
+                    {datos.alergias.map((alergia, i) => (
+                      <div
+                        key={i}
+                        className="flex items-start gap-2 rounded-lg bg-papel px-3 py-2 ring-1 ring-inset ring-linea"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-medium text-tinta">
+                            {alergia.a_que_otro || alergia.a_que || '—'}
+                          </p>
+                          <p className="text-[10px] text-tinta/50">
+                            Reacción: {alergia.que_le_pasa_otro || alergia.que_le_pasa || '—'} ·{' '}
+                            Gravedad: {alergia.gravedad || '—'}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {datos?.cirugias?.length && (
+                  <div className="mt-3 space-y-2">
+                    <p className="text-[10px] font-semibold text-tinta/50 uppercase tracking-wider">
+                      Cirugías / operaciones
+                    </p>
+                    {datos.cirugias.map((cirugia, i) => (
+                      <div
+                        key={i}
+                        className="flex items-start gap-2 rounded-lg bg-papel px-3 py-2 ring-1 ring-inset ring-linea"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-medium text-tinta">
+                            {cirugia.operacion || '—'}
+                          </p>
+                          <p className="text-[10px] text-tinta/50">
+                            {cirugia.cuando || 'Fecha no registrada'} ·{' '}
+                            {cirugia.notas ? `Notas: ${cirugia.notas}` : ''}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
           </div>
 
           <div className="flex shrink-0 flex-wrap items-center gap-2">

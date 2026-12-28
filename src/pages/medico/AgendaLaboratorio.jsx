@@ -195,6 +195,21 @@ export default function AgendaLaboratorio() {
         </div>
       </section>
 
+      {datos && datos.habilitado === false && (
+        <div className="flex items-start gap-2.5 rounded-2xl border border-linea bg-white px-4 py-3 text-xs leading-relaxed text-tinta/65">
+          <Ban size={15} className="mt-0.5 shrink-0 text-carmesi" />
+          <p>
+            <span className="font-semibold text-tinta">
+              {datos.motivo_cierre === 'bloqueado'
+                ? 'Este día está bloqueado para laboratorio.'
+                : 'El laboratorio no atiende este día.'}
+            </span>{' '}
+            No se aceptan nuevas reservas, pero las citas ya existentes se muestran para
+            que puedan reagendarse o cancelarse.
+          </p>
+        </div>
+      )}
+
       <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
         {resumen.map((item) => {
           const Icono = item.icono;

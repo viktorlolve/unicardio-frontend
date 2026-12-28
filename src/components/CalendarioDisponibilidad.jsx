@@ -67,22 +67,27 @@ function celdasDelMes(mes) {
  * Calendario mensual de disponibilidad del laboratorio.
  * Solo muestra fechas y cupos restantes (sin datos de pacientes).
  * Si se pasa `onSeleccionarDia`, los días con cupo son seleccionables.
+ * Con `detalle`, muestra además si un día está cerrado por día no laborable
+ * o por bloqueo puntual (solo para rutas autenticadas).
  */
 export default function CalendarioDisponibilidad({
   ruta = '/publico/disponibilidad-laboratorio',
   onSeleccionarDia,
   diaSeleccionado = null,
   actualizacion = 0,
+  detalle = false,
   className = '',
 }) {
   const hoy = hoyISO();
   const [mes, setMes] = useState(hoy.slice(0, 7));
-  const rutaMes = `${ruta}?mes=${mes}${actualizacion ? `&_=${actualizacion}` : ''}`;
+  const rutaMes = `${ruta}?mes=${mes}${detalle ? '&detalle=1' : ''}${
+    actualizacion ? `&_=${actualizacion}` : ''
+  }`;
   const { datos, cargando, error, recargar } = useFetch(rutaMes);
 
   const disponibilidad = useMemo(() => {
     const mapa = {};
-    for (const dia of datos ?? []) mapa[dia.fecha] = dia.cupos_restantes;
+    for (const dia of datos ?? []) mapa[dia.fecha] = dia;
     return mapa;
   }, [datos]);
 
@@ -141,18 +146,27 @@ export default function CalendarioDisponibilidad({
             }
 
             const esPasado = fecha < hoy;
-            const cupos = disponibilidad[fecha];
-            const sinDato = cupos === undefined;
-            const lleno = !sinDato && cupos <= 0;
-            const disponible = !esPasado && !sinDato && cupos > 0;
+            const registro = disponibilidad[fecha];
+            const sinDato = registro === undefined;
+            const cupos = registro?.cupos_restantes;
+            const cerrado = registro?.habilitado === false;
+            const motivoCierre = registro?.motivo_cierre;
+            const lleno = !sinDato && !cerrado && cupos <= 0;
+            const disponible = !esPasado && !sinDato && !cerrado && cupos > 0;
             const seleccionado = diaSeleccionado === fecha;
             const numeroDia = Number(fecha.slice(8, 10));
             const puedeClic = seleccionable && disponible && !cargando;
             const etiqueta = sinDato
               ? 'Cargando disponibilidad'
-              : lleno
-                ? 'Cupo lleno'
-                : `${cupos} cupo${cupos === 1 ? '' : 's'} disponible${cupos === 1 ? '' : 's'}`;
+              : esPasado
+                ? 'Fecha pasada'
+                : cerrado
+                  ? motivoCierre === 'bloqueado'
+                    ? 'Día bloqueado'
+                    : 'Día no laborable'
+                  : lleno
+                    ? 'Cupo lleno'
+                    : `${cupos} cupo${cupos === 1 ? '' : 's'} disponible${cupos === 1 ? '' : 's'}`;
 
             const claseBase =
               'flex min-h-[62px] flex-col items-center justify-center rounded-xl border px-1 py-1.5 text-center transition sm:min-h-[70px]';
@@ -164,6 +178,10 @@ export default function CalendarioDisponibilidad({
             }
             if (lleno) {
               claseEstado = 'border-linea bg-linea/50 text-tinta/40';
+            }
+            if (cerrado && !esPasado) {
+              claseEstado =
+                'border-linea/80 bg-tinta/[0.04] text-tinta/45';
             }
             if (esPasado && !sinDato) {
               claseEstado = 'border-transparent bg-transparent text-tinta/25';
@@ -187,6 +205,14 @@ export default function CalendarioDisponibilidad({
                     '…'
                   ) : esPasado ? (
                     '—'
+                  ) : cerrado ? (
+                    <span
+                      className={`max-w-full text-[8px] leading-none tracking-[-0.02em] sm:text-[9px] ${
+                        seleccionado ? 'text-white' : ''
+                      }`}
+                    >
+                      {motivoCierre === 'bloqueado' ? 'Bloqueado' : 'Cerrado'}
+                    </span>
                   ) : lleno ? (
                     <>
                       <X size={10} />
@@ -265,6 +291,12 @@ export default function CalendarioDisponibilidad({
             <span className="h-4 w-4 rounded-md border border-transparent bg-transparent" />
             Día no disponible
           </span>
+          {detalle && (
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-4 w-4 rounded-md border border-linea/80 bg-tinta/[0.04]" />
+              Cerrado o bloqueado
+            </span>
+          )}
           {seleccionable && (
             <span className="ml-auto text-tinta/50">
               Selecciona un día con cupo para agendar.

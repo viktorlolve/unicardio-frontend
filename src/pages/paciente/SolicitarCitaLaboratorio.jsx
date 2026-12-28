@@ -83,6 +83,7 @@ export default function SolicitarCitaLaboratorio() {
         setErrorCupo({
           mensaje: err.message,
           proximo: detalles.proximo_dia_con_cupo ?? null,
+          motivo: detalles.motivo ?? null,
         });
         setDiaSeleccionado(null);
         setActualizacion((valor) => valor + 1);
@@ -127,6 +128,7 @@ export default function SolicitarCitaLaboratorio() {
           onSeleccionarDia={seleccionarDia}
           diaSeleccionado={diaSeleccionado}
           actualizacion={actualizacion}
+          detalle
         />
 
         <div className="space-y-4 lg:sticky lg:top-24">
@@ -186,7 +188,11 @@ export default function SolicitarCitaLaboratorio() {
                 </span>
                 <div className="min-w-0">
                   <h2 className="text-sm font-semibold text-tinta">
-                    Ese día ya no tiene cupo
+                    {errorCupo.motivo === 'bloqueado'
+                      ? 'Ese día está bloqueado'
+                      : errorCupo.motivo === 'no_laborable'
+                        ? 'Ese día el laboratorio no atiende'
+                        : 'Ese día ya no tiene cupo'}
                   </h2>
                   <p className="mt-1 text-xs leading-relaxed text-tinta/60">
                     {errorCupo.mensaje}
