@@ -76,7 +76,7 @@ export default function Landing() {
   const rutaSolicitar = usuario
     ? usuario.rol === 'paciente'
       ? '/paciente/solicitar-laboratorio'
-      : '/medico/citas-laboratorio'
+      : '/medico/agenda?tab=laboratorio'
     : '/login';
 
   return (

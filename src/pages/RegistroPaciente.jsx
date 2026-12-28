@@ -17,11 +17,14 @@ import Logo from '../components/Logo.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { hoyISO } from '../utils/formato.js';
 
+const CODIGOS_AREA = ['412', '422', '414', '424', '416', '426'];
+
 const FORMULARIO_INICIAL = {
   cedula: '',
   nombre: '',
   email: '',
-  telefono: '',
+  codigoArea: CODIGOS_AREA[0],
+  telefono: '', // resto del número móvil (7 dígitos)
   fecha_nacimiento: '',
   password: '',
   confirmar: '',
@@ -34,53 +37,145 @@ export default function RegistroPaciente() {
   const [verPassword, setVerPassword] = useState(false);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState('');
+  const [erroresCampos, setErroresCampos] = useState({});
 
   if (usuario) {
     return <Navigate to={usuario.rol === 'paciente' ? '/paciente' : '/medico'} replace />;
   }
 
+  const soloDigitos = (valor) => String(valor).replace(/\D/g, '');
+
   const cambiar = (campo, valor) => {
-    setFormulario((previo) => ({ ...previo, [campo]: valor }));
+    let siguiente = valor;
+
+    // limpiar error de campo al escribir en él
+    if (erroresCampos[campo]) {
+      setErroresCampos((previo) => {
+        const copia = { ...previo };
+        delete copia[campo];
+        return copia;
+      });
+    }
     if (error) setError('');
+
+    if (campo === 'cedula') {
+      siguiente = String(valor).toUpperCase().replace(/[^VE0-9]/g, '');
+    } else if (campo === 'password' || campo === 'confirmar') {
+      siguiente = String(valor).toUpperCase().replace(/[^A-Z0-9]/g, '');
+    }
+
+    setFormulario((previo) => ({ ...previo, [campo]: siguiente }));
+  };
+
+  const mascaraFecha = (valor) => {
+    const digitos = soloDigitos(valor);
+    if (digitos.length <= 2) return digitos;
+    if (digitos.length <= 4) return `${digitos.slice(0, 2)}/${digitos.slice(2)}`;
+    return `${digitos.slice(0, 2)}/${digitos.slice(2, 4)}/${digitos.slice(4, 8)}`;
+  };
+
+  const parsearFechaISO = (ddmmaaaa) => {
+    const digitos = soloDigitos(ddmmaaaa);
+    if (digitos.length !== 8) return null;
+    const dia = digitos.slice(0, 2);
+    const mes = digitos.slice(2, 4);
+    const anio = digitos.slice(4, 8);
+    return `${anio}-${mes}-${dia}`;
   };
 
   const registrar = async (evento) => {
     evento.preventDefault();
-    if (!formulario.cedula.trim()) {
-      setError('Ingrese su cédula de identidad.');
-      return;
+    const nuevosErrores = {};
+
+    const cedula = formulario.cedula.trim().toUpperCase();
+    if (!cedula) {
+      nuevosErrores.cedula = 'Ingrese su cédula de identidad.';
+    } else if (!/^[VE]\d{6,9}$/.test(cedula)) {
+      nuevosErrores.cedula = 'La cédula debe iniciar con V o E seguida de 6 a 9 dígitos.';
     }
+
     if (!formulario.nombre.trim()) {
-      setError('Ingrese su nombre completo.');
-      return;
+      nuevosErrores.nombre = 'Ingrese su nombre completo.';
     }
+
     if (!formulario.email.trim()) {
-      setError('Ingrese un correo electrónico.');
-      return;
+      nuevosErrores.email = 'Ingrese un correo electrónico.';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formulario.email.trim())) {
+      nuevosErrores.email = 'Ingrese un correo electrónico válido.';
     }
-    if (formulario.password.length < 8) {
-      setError('La contraseña debe tener al menos 8 caracteres.');
-      return;
+
+    const fechaISO = formulario.fecha_nacimiento
+      ? parsearFechaISO(formulario.fecha_nacimiento)
+      : null;
+    if (!formulario.fecha_nacimiento || !fechaISO) {
+      nuevosErrores.fecha_nacimiento =
+        'Ingrese su fecha de nacimiento (dd/mm/aaaa).';
+    } else {
+      const hoy = hoyISO();
+      if (fechaISO < '1910-01-01') {
+        nuevosErrores.fecha_nacimiento =
+          'La fecha de nacimiento no puede ser anterior a 01/01/1910.';
+      } else if (fechaISO > hoy) {
+        nuevosErrores.fecha_nacimiento =
+          'La fecha de nacimiento no puede ser futura.';
+      }
     }
-    if (formulario.password !== formulario.confirmar) {
-      setError('Las contraseñas no coinciden.');
+
+    // Teléfono opcional
+    let telefonoEnvio = undefined;
+    if (formulario.telefono.trim()) {
+      const digitosTel = soloDigitos(formulario.telefono);
+      if (!CODIGOS_AREA.includes(formulario.codigoArea)) {
+        nuevosErrores.telefono = 'Seleccione un código de área válido.';
+      } else if (digitosTel.length !== 7) {
+        nuevosErrores.telefono = 'El número móvil debe tener 7 dígitos.';
+      } else {
+        telefonoEnvio = `+58 ${formulario.codigoArea} ${digitosTel}`;
+      }
+    }
+
+    const password = formulario.password;
+    if (!password) {
+      nuevosErrores.password = 'Ingrese una contraseña.';
+    } else if (!/^[A-Z0-9]{8,}$/.test(password)) {
+      nuevosErrores.password =
+        'Mínimo 8 caracteres alfanuméricos (se guarda en mayúscula).';
+    }
+
+    if (password !== formulario.confirmar) {
+      nuevosErrores.confirmar = 'Las contraseñas no coinciden.';
+    }
+
+    if (Object.keys(nuevosErrores).length > 0) {
+      setErroresCampos(nuevosErrores);
+      setError('Corrija los campos marcados.');
       return;
     }
 
-    setCargando(true);
+    setErroresCampos({});
     setError('');
+    setCargando(true);
     try {
       await registrarPaciente({
-        cedula: formulario.cedula,
-        nombre: formulario.nombre,
-        email: formulario.email,
-        telefono: formulario.telefono || undefined,
-        fecha_nacimiento: formulario.fecha_nacimiento || undefined,
-        password: formulario.password,
+        cedula,
+        nombre: formulario.nombre.trim(),
+        email: formulario.email.trim(),
+        telefono: telefonoEnvio,
+        fecha_nacimiento: fechaISO,
+        password,
       });
       navigate('/paciente', { replace: true });
     } catch (err) {
-      setError(err.message);
+      if (err.detalles && Array.isArray(err.detalles)) {
+        const detalles = {};
+        for (const d of err.detalles) {
+          if (d.campo) detalles[d.campo] = d.mensaje;
+        }
+        setErroresCampos(detalles);
+        setError(Object.values(detalles)[0] || 'Error al registrar.');
+      } else {
+        setError(err.message);
+      }
     } finally {
       setCargando(false);
     }
@@ -118,11 +213,11 @@ export default function RegistroPaciente() {
             <ul className="mt-6 space-y-3 text-sm text-tinta/70">
               <li className="flex items-start gap-2.5">
                 <IdCard size={17} className="mt-0.5 shrink-0 text-carmesi" />
-                Ingrese su cédula tal como aparece en su documento.
+                Ingrese su cédula tal como aparece en su documento (ej. V12345678).
               </li>
               <li className="flex items-start gap-2.5">
                 <LockKeyhole size={17} className="mt-0.5 shrink-0 text-carmesi" />
-                Elija una contraseña de al menos 8 caracteres.
+                Elija una contraseña de al menos 8 caracteres alfanuméricos.
               </li>
               <li className="flex items-start gap-2.5">
                 <ShieldCheck size={17} className="mt-0.5 shrink-0 text-carmesi" />
@@ -167,21 +262,40 @@ export default function RegistroPaciente() {
                       placeholder="V12345678"
                       autoComplete="off"
                       required
+                      maxLength="10"
                     />
                   </div>
+                  {erroresCampos.cedula && (
+                    <p className="mt-1 text-xs text-alerta-clinica">
+                      {erroresCampos.cedula}
+                    </p>
+                  )}
                 </div>
                 <div>
                   <label className="label" htmlFor="reg-nacimiento">
                     Fecha de nacimiento
                   </label>
-                  <input
-                    id="reg-nacimiento"
-                    type="date"
-                    max={hoyISO()}
-                    className="input"
-                    value={formulario.fecha_nacimiento}
-                    onChange={(evento) => cambiar('fecha_nacimiento', evento.target.value)}
-                  />
+                  <div className="relative">
+                    <input
+                      id="reg-nacimiento"
+                      type="text"
+                      className="input"
+                      value={formulario.fecha_nacimiento}
+                      onChange={(evento) =>
+                        cambiar('fecha_nacimiento', mascaraFecha(evento.target.value))
+                      }
+                      placeholder="dd/mm/aaaa"
+                      maxLength="10"
+                    />
+                  </div>
+                  {erroresCampos.fecha_nacimiento && (
+                    <p className="mt-1 text-xs text-alerta-clinica">
+                      {erroresCampos.fecha_nacimiento}
+                    </p>
+                  )}
+                  <p className="mt-1 text-[11px] text-tinta/50">
+                    Formato dd/mm/aaaa. Año mínimo: 1910.
+                  </p>
                 </div>
               </div>
 
@@ -204,6 +318,11 @@ export default function RegistroPaciente() {
                     required
                   />
                 </div>
+                {erroresCampos.nombre && (
+                  <p className="mt-1 text-xs text-alerta-clinica">
+                    {erroresCampos.nombre}
+                  </p>
+                )}
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
@@ -227,26 +346,57 @@ export default function RegistroPaciente() {
                       required
                     />
                   </div>
+                  {erroresCampos.email && (
+                    <p className="mt-1 text-xs text-alerta-clinica">
+                      {erroresCampos.email}
+                    </p>
+                  )}
                 </div>
                 <div>
-                  <label className="label" htmlFor="reg-telefono">
-                    Teléfono
+                  <label className="label" htmlFor="reg-codigo-area">
+                    Código de área
                   </label>
-                  <div className="relative">
-                    <Phone
-                      size={16}
-                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-tinta/40"
-                    />
-                    <input
-                      id="reg-telefono"
-                      className="input pl-10"
-                      value={formulario.telefono}
-                      onChange={(evento) => cambiar('telefono', evento.target.value)}
-                      placeholder="+58 412-000-0000"
-                      autoComplete="tel"
-                    />
-                  </div>
+                  <select
+                    id="reg-codigo-area"
+                    className="input"
+                    value={formulario.codigoArea}
+                    onChange={(evento) => cambiar('codigoArea', evento.target.value)}
+                  >
+                    {CODIGOS_AREA.map((cod) => (
+                      <option key={cod} value={cod}>
+                        {cod}
+                      </option>
+                    ))}
+                  </select>
                 </div>
+              </div>
+
+              <div>
+                <label className="label" htmlFor="reg-telefono">
+                  Teléfono
+                </label>
+                <div className="relative flex items-center gap-2 pl-10">
+                  <span className="text-tinta/40 text-sm font-mono">+58</span>
+                  <input
+                    id="reg-telefono"
+                    className="input"
+                    value={formulario.telefono}
+                    onChange={(evento) =>
+                      cambiar('telefono', soloDigitos(evento.target.value))
+                    }
+                    placeholder="1234567"
+                    autoComplete="tel"
+                    maxLength="7"
+                  />
+                </div>
+                <p className="mt-1 text-[11px] text-tinta/50">
+                  Móvil de Venezuela. 7 dígitos después del código de área.
+                </p>
+                {erroresCampos.telefono && (
+                  <p className="mt-1 text-xs text-alerta-clinica">
+                    {erroresCampos.telefono}
+                  </p>
+                )}
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
@@ -278,6 +428,14 @@ export default function RegistroPaciente() {
                       {verPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                     </button>
                   </div>
+                  <p className="mt-1 text-[11px] text-tinta/50">
+                    Alfanumérico simple. Se convierte a mayúscula al escribir.
+                  </p>
+                  {erroresCampos.password && (
+                    <p className="mt-1 text-xs text-alerta-clinica">
+                      {erroresCampos.password}
+                    </p>
+                  )}
                 </div>
                 <div>
                   <label className="label" htmlFor="reg-confirmar">
@@ -299,6 +457,11 @@ export default function RegistroPaciente() {
                       required
                     />
                   </div>
+                  {erroresCampos.confirmar && (
+                    <p className="mt-1 text-xs text-alerta-clinica">
+                      {erroresCampos.confirmar}
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -337,10 +500,15 @@ export default function RegistroPaciente() {
               </Link>
               .
             </p>
+
+            {/* TODO (después): campos médicos
+            - Solicitudes médicas / estudios previos
+            - Elección de médico regente
+            - Información de tratamiento activo
+            */}
           </section>
         </div>
       </main>
     </div>
   );
 }
-

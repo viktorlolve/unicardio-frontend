@@ -12,7 +12,6 @@ import Hoy from './pages/medico/Hoy.jsx';
 import Pacientes from './pages/medico/Pacientes.jsx';
 import PacienteDetalle from './pages/medico/PacienteDetalle.jsx';
 import Agenda from './pages/medico/Agenda.jsx';
-import AgendaLaboratorio from './pages/medico/AgendaLaboratorio.jsx';
 import AgendaConfiguracion from './pages/medico/AgendaConfiguracion.jsx';
 import GestionUsuarios from './pages/medico/GestionUsuarios.jsx';
 import Laboratorio from './pages/medico/Laboratorio.jsx';
@@ -78,7 +77,10 @@ export default function App() {
         <Route path="agenda" element={<Agenda />} />
         <Route path="agenda/configuracion" element={<AgendaConfiguracion />} />
         <Route path="usuarios" element={<GestionUsuarios />} />
-        <Route path="citas-laboratorio" element={<AgendaLaboratorio />} />
+        <Route
+          path="citas-laboratorio"
+          element={<Navigate to="/medico/agenda?tab=laboratorio" replace />}
+        />
         <Route path="laboratorio" element={<Laboratorio />} />
         <Route path="tipos-estudio" element={<TiposEstudioAdmin />} />
         <Route path="chat" element={<ChatMedico />} />

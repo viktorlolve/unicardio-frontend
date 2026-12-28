@@ -127,13 +127,12 @@ export default function AgendaLaboratorio() {
 
   return (
     <div className="space-y-5">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="eyebrow">Laboratorio clínico</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-tinta">
-            Agenda de laboratorio
-          </h1>
-          <p className="mt-1 text-sm text-tinta/60">
+          <h2 className="text-lg font-bold tracking-tight text-tinta">
+            Pacientes de laboratorio
+          </h2>
+          <p className="mt-1 max-w-2xl text-sm text-tinta/60">
             {esStaff
               ? 'Pacientes esperados por día, con cupo diario y control de asistencia.'
               : 'Pacientes de laboratorio agendados para el día seleccionado.'}
@@ -143,7 +142,7 @@ export default function AgendaLaboratorio() {
           <FlaskConical size={15} className="text-cat-laboratorio" />
           Cupo diario: <span className="dato-clinico font-medium text-tinta">{cupoMaximo}</span>
         </div>
-      </header>
+      </div>
 
       <section className="card p-3 sm:p-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
