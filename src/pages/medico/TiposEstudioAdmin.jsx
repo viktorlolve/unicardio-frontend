@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
+  DollarSign,
   Eye,
   EyeOff,
   Layers,
@@ -114,6 +115,12 @@ export default function TiposEstudioAdmin() {
   const [guardando, setGuardando] = useState(false);
   const [errorFormulario, setErrorFormulario] = useState('');
   const [busqueda, setBusqueda] = useState('');
+  const [precioModal, setPrecioModal] = useState({
+    abierto: false,
+    tipo: null,
+    precio: '',
+  });
+  const [guardandoPrecio, setGuardandoPrecio] = useState(false);
 
   const tipos = useMemo(() => datos ?? [], [datos]);
   const filtrados = useMemo(() => {
@@ -142,6 +149,56 @@ export default function TiposEstudioAdmin() {
     setEditando(null);
     setFormulario(FORM_VACIO);
     setErrorFormulario('');
+  };
+
+  const abrirEdicionPrecio = (tipo) => {
+    setErrorFormulario('');
+    setPrecioModal({
+      abierto: true,
+      tipo,
+      precio:
+        tipo.precio === null || tipo.precio === undefined
+          ? ''
+          : String(tipo.precio),
+    });
+  };
+
+  const cerrarPrecioModal = () => {
+    if (guardandoPrecio) return;
+    setPrecioModal({ abierto: false, tipo: null, precio: '' });
+    setErrorFormulario('');
+  };
+
+  const guardarPrecio = async (evento) => {
+    evento.preventDefault();
+    const { tipo } = precioModal;
+    if (!tipo) return;
+
+    if (precioModal.precio !== '') {
+      const precioNumero = Number(precioModal.precio);
+      if (!Number.isFinite(precioNumero) || precioNumero < 0) {
+        setErrorFormulario('El precio debe ser un número mayor o igual a cero.');
+        return;
+      }
+    }
+
+    setGuardandoPrecio(true);
+    setErrorFormulario('');
+    try {
+      await api(`/tipos-estudio/${tipo.id}`, {
+        method: 'PATCH',
+        body: {
+          precio: precioModal.precio === '' ? null : Number(precioModal.precio),
+        },
+      });
+      notificar('Precio actualizado.');
+      recargar(true);
+      setPrecioModal({ abierto: false, tipo: null, precio: '' });
+    } catch (err) {
+      setErrorFormulario(err.message);
+    } finally {
+      setGuardandoPrecio(false);
+    }
   };
 
   const cambiar = (campo, valor) => {
@@ -427,6 +484,14 @@ export default function TiposEstudioAdmin() {
                     >
                       <Power size={13} />
                       {activo ? 'Desactivar' : 'Activar'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => abrirEdicionPrecio(tipo)}
+                      className="btn-secondary btn-sm"
+                    >
+                      <DollarSign size={13} />
+                      Precio
                     </button>
                     <button
                       type="button"
@@ -750,6 +815,72 @@ export default function TiposEstudioAdmin() {
                 : editando
                   ? 'Guardar cambios'
                   : 'Crear tipo de estudio'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      <Modal
+        abierto={precioModal.abierto}
+        onCerrar={cerrarPrecioModal}
+        titulo="Editar precio"
+        descripcion={
+          precioModal.tipo?.nombre
+            ? `Precio público de ${precioModal.tipo.nombre}. Deje vacío para mostrar "Consultar".`
+            : 'Defina el precio público del estudio.'
+        }
+        ancho="max-w-md"
+      >
+        <form onSubmit={guardarPrecio} className="space-y-4">
+          <div>
+            <label className="label" htmlFor="editar-precio">
+              Precio público (USD)
+            </label>
+            <input
+              id="editar-precio"
+              className="input"
+              type="number"
+              min="0"
+              step="0.01"
+              value={precioModal.precio}
+              onChange={(evento) =>
+                setPrecioModal((previo) => ({ ...previo, precio: evento.target.value }))
+              }
+              placeholder="Ej. 25.00 — vacío = Consultar"
+              disabled={guardandoPrecio}
+              autoFocus
+            />
+            <p className="mt-1 text-[11px] text-tinta/50">
+              Se muestra en la tabla pública y en el historial del paciente.
+            </p>
+          </div>
+
+          {errorFormulario && (
+            <p
+              role="alert"
+              className="flex items-start gap-1.5 text-sm font-medium text-alerta-clinica"
+            >
+              <span aria-hidden="true">⚠</span>
+              {errorFormulario}
+            </p>
+          )}
+
+          <div className="flex flex-col-reverse gap-2 border-t border-linea/70 pt-4 sm:flex-row sm:justify-end">
+            <button
+              type="button"
+              onClick={cerrarPrecioModal}
+              className="btn-secondary"
+              disabled={guardandoPrecio}
+            >
+              Cancelar
+            </button>
+            <button type="submit" className="btn-primary" disabled={guardandoPrecio}>
+              {guardandoPrecio ? (
+                <Loader2 size={16} className="animate-spin" />
+              ) : (
+                <Save size={16} />
+              )}
+              {guardandoPrecio ? 'Guardando…' : 'Guardar precio'}
             </button>
           </div>
         </form>

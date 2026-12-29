@@ -4,6 +4,7 @@ import {
   CalendarDays,
   ChevronDown,
   ChevronUp,
+  DollarSign,
   Download,
   Eye,
   EyeOff,
@@ -16,6 +17,7 @@ import {
 } from 'lucide-react';
 import Badge from '../Badge.jsx';
 import EmptyState from '../EmptyState.jsx';
+import ModalPrecioEstudio from '../ModalPrecioEstudio.jsx';
 import { useToast } from '../../hooks/useToast.jsx';
 import { descargarPdfEstudio } from '../../utils/descargarPdf.js';
 import { configCategoriaEstudio, configEstadoExamen } from '../../data/estados.js';
@@ -71,6 +73,10 @@ export default function HistorialTimeline({ estudios = [], onEditar, editable = 
   const { notificar } = useToast();
   const [abiertos, setAbiertos] = useState(() => new Set());
   const [descargando, setDescargando] = useState(null);
+  const [modalPrecio, setModalPrecio] = useState({
+    abierto: false,
+    estudio: null,
+  });
 
   const descargarPdf = async (estudio) => {
     setDescargando(estudio.id);
@@ -175,6 +181,17 @@ export default function HistorialTimeline({ estudios = [], onEditar, editable = 
                     PDF
                   </button>
                 )}
+                <button
+                  type="button"
+                  onClick={() =>
+                    setModalPrecio({ abierto: true, estudio: estudio.tipo })
+                  }
+                  className="btn-ghost btn-sm"
+                  aria-label={`Ver precio de ${estudio.tipo?.nombre ?? 'el estudio'}`}
+                >
+                  <DollarSign size={13} />
+                  Precio
+                </button>
                 {editable && onEditar && (
                   <button
                     type="button"
@@ -295,6 +312,11 @@ export default function HistorialTimeline({ estudios = [], onEditar, editable = 
           </article>
         );
       })}
+      <ModalPrecioEstudio
+        abierto={modalPrecio.abierto}
+        onCerrar={() => setModalPrecio({ abierto: false, estudio: null })}
+        estudio={modalPrecio.estudio}
+      />
     </div>
   );
 }

@@ -455,11 +455,6 @@ export default function PanelComposicionCorporal({
     }
   };
 
-  const importarManualmente = () => {
-    cerrarImportar();
-    abrirNuevo();
-  };
-
   if (cargando && !datos) {
     return (
       <div className="space-y-5">
@@ -1242,15 +1237,6 @@ export default function PanelComposicionCorporal({
                 <Upload size={16} />
               )}
               {importando ? 'Leyendo PDF…' : 'Importar PDF'}
-            </button>
-            <button
-              type="button"
-              onClick={importarManualmente}
-              className="btn-secondary"
-              disabled={importando}
-            >
-              <Plus size={16} />
-              Registrar manualmente
             </button>
           </div>
         </div>

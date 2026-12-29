@@ -40,10 +40,15 @@ export default function FormularioResultados({ examen, onGuardado, onCancelar })
     }
   }, []);
 
-  // Al presionar Enter se avanza al siguiente campo sin guardar el formulario
+  // Al presionar Enter se avanza al siguiente campo.
+  // En el último campo se deja fluir el submit nativo del formulario para guardar.
   const onKeyDownInput = useCallback(
-    (indiceActual) => (evento) => {
+    (indiceActual, esUltimo) => (evento) => {
       if (evento.key === 'Enter') {
+        if (esUltimo) {
+          // No bloqueamos: el form se envía y guarda los resultados.
+          return;
+        }
         evento.preventDefault();
         focusSiguiente(indiceActual);
       }
@@ -131,7 +136,7 @@ export default function FormularioResultados({ examen, onGuardado, onCancelar })
                     }
                     value={valor}
                     onChange={(evento) => cambiar(parametro.id, evento.target.value)}
-                    onKeyDown={onKeyDownInput(indice)}
+                    onKeyDown={onKeyDownInput(indice, indice === examen.parametros.length - 1)}
                     placeholder="Valor"
                     maxLength={40}
                     aria-label={parametro.nombre_parametro}
