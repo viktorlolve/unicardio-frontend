@@ -40,7 +40,7 @@ const SECCIONES = [
       {
         to: '/paciente/composicion-corporal',
         etiqueta: 'Composición corporal',
-        detalle: 'Peso, grasa, músculo y medidas',
+        detalle: 'Peso, IMC, grasa, músculo y metabolismo',
         icono: Activity,
       },
       {

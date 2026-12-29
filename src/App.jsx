@@ -103,6 +103,7 @@ export default function App() {
         <Route path="tratamiento" element={<MiTratamiento />} />
         <Route path="estudios" element={<MisEstudios />} />
         <Route path="composicion-corporal" element={<MiComposicionCorporal />} />
+        <Route path="peso-corporal" element={<Navigate to="/paciente/composicion-corporal" replace />} />
         <Route path="resultados" element={<Navigate to="/paciente/estudios" replace />} />
         <Route path="chat" element={<ChatPaciente />} />
         <Route path="menu" element={<MenuPaciente />} />

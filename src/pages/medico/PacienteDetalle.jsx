@@ -33,6 +33,7 @@ import { Cargando, ErrorEstado } from '../../components/Cargando.jsx';
 import FormularioEstudioDinamico from '../../components/estudios/FormularioEstudioDinamico.jsx';
 import HistorialTimeline from '../../components/estudios/HistorialTimeline.jsx';
 import FichaClinica from '../../components/pacientes/FichaClinica.jsx';
+import PanelComposicionCorporal from '../../components/composicion/PanelComposicionCorporal.jsx';
 import FormularioResultados from '../../components/laboratorio/FormularioResultados.jsx';
 import SolicitarExamen from '../../components/laboratorio/SolicitarExamen.jsx';
 import { useAuth } from '../../hooks/useAuth.jsx';
@@ -63,6 +64,7 @@ const TABS = [
   { clave: 'documentos', etiqueta: 'Documentos' },
   { clave: 'tratamientos', etiqueta: 'Tratamientos' },
   { clave: 'laboratorio', etiqueta: 'Laboratorio' },
+  { clave: 'composicion', etiqueta: 'Composición corporal' },
   { clave: 'citas', etiqueta: 'Citas' },
 ];
 
@@ -1187,6 +1189,15 @@ export default function PacienteDetalle() {
             </div>
           )}
         </section>
+      )}
+
+      {tab === 'composicion' && (
+        <PanelComposicionCorporal
+          key={datos?.id}
+          modo="medico"
+          pacienteId={datos?.id}
+          pacienteNombre={datos?.nombre}
+        />
       )}
 
       {tab === 'citas' && (
