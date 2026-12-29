@@ -13,15 +13,17 @@ export function useFetch(ruta, { activo = true, intervalo = 0 } = {}) {
     async (silencioso = false) => {
       if (!ruta || !activo) {
         setCargando(false);
-        return;
+        return null;
       }
       if (!silencioso) setCargando(true);
       try {
         const respuesta = await api(ruta);
         setDatos(respuesta);
         setError(null);
+        return respuesta;
       } catch (err) {
         setError(err);
+        return null;
       } finally {
         if (!silencioso) setCargando(false);
       }

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { Loader2, Save } from 'lucide-react';
 import { api } from '../../services/api.js';
 import { useToast } from '../../hooks/useToast.jsx';
@@ -29,6 +29,27 @@ export default function FormularioResultados({ examen, onGuardado, onCancelar })
   );
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState('');
+
+  // Referencias a cada input para mover el foco con la tecla Enter
+  const inputRefs = useRef([]);
+
+  const focusSiguiente = useCallback((indiceActual) => {
+    const siguiente = inputRefs.current[indiceActual + 1];
+    if (siguiente?.current) {
+      siguiente.current.focus();
+    }
+  }, []);
+
+  // Al presionar Enter se avanza al siguiente campo sin guardar el formulario
+  const onKeyDownInput = useCallback(
+    (indiceActual) => (evento) => {
+      if (evento.key === 'Enter') {
+        evento.preventDefault();
+        focusSiguiente(indiceActual);
+      }
+    },
+    [focusSiguiente]
+  );
 
   const cambiar = (id, valor) => {
     setValores((previos) => ({ ...previos, [id]: valor }));
@@ -74,7 +95,7 @@ export default function FormularioResultados({ examen, onGuardado, onCancelar })
       </div>
 
       <div className="space-y-2">
-        {examen.parametros.map((parametro) => {
+        {examen.parametros.map((parametro, indice) => {
           const valor = valores[parametro.id] ?? '';
           const fuera = estaFuera(valor, parametro);
           return (
@@ -99,10 +120,18 @@ export default function FormularioResultados({ examen, onGuardado, onCancelar })
               <div className="mt-2 flex items-center gap-2">
                 <div className="relative flex-1">
                   <input
+                    id={`resultado-${parametro.id}`}
+                    ref={(el) => {
+                      inputRefs.current[indice] = el;
+                    }}
                     type="text"
                     inputMode="decimal"
+                    enterKeyHint={
+                      indice === examen.parametros.length - 1 ? 'done' : 'next'
+                    }
                     value={valor}
                     onChange={(evento) => cambiar(parametro.id, evento.target.value)}
+                    onKeyDown={onKeyDownInput(indice)}
                     placeholder="Valor"
                     maxLength={40}
                     aria-label={parametro.nombre_parametro}

@@ -22,7 +22,7 @@ import { ErrorEstado } from '../Cargando.jsx';
 import FormularioComposicion from './FormularioComposicion.jsx';
 import { useFetch } from '../../hooks/useFetch.js';
 import { useToast } from '../../hooks/useToast.jsx';
-import { api } from '../../services/api.js';
+import { api, apiArchivo } from '../../services/api.js';
 import { descargarPdfComposicion } from '../../utils/descargarPdf.js';
 import {
   fechaCalendario,
@@ -89,7 +89,7 @@ function tieneReferencia(campo) {
   );
 }
 
-function TarjetaDestacada({ metrica, medicion, anterior }) {
+function TarjetaDestacada({ metrica, medicion, anterior, mostrarComparacion = true }) {
   const campo = campoComposicion(metrica.clave);
   const Icono = metrica.icono;
   const valor = medicion?.[metrica.clave] ?? null;
@@ -104,6 +104,8 @@ function TarjetaDestacada({ metrica, medicion, anterior }) {
         Fuera de rango · ref. {rangoTextoComposicion(campo)} {campo.unidad}
       </span>
     );
+  } else if (!mostrarComparacion) {
+    pie = referencia ? 'Dentro del rango de referencia' : 'Última medición registrada';
   } else if (dif && dif.direccion !== 'igual') {
     pie = (
       <>
@@ -225,6 +227,7 @@ export default function PanelComposicionCorporal({
   const [modalImportar, setModalImportar] = useState(false);
   const [archivoImportar, setArchivoImportar] = useState(null);
   const [errorImportar, setErrorImportar] = useState('');
+  const [importando, setImportando] = useState(false);
   const [descargando, setDescargando] = useState(false);
   const [errorDescarga, setErrorDescarga] = useState('');
   const [periodo, setPeriodo] = useState('todo');
@@ -346,13 +349,19 @@ export default function PanelComposicionCorporal({
     const eraEdicion = Boolean(medicionEditar);
     setModalFormulario(false);
     setMedicionEditar(null);
-    if (medicion?.id) setSeleccionadaId(medicion.id);
     notificar(
       eraEdicion
         ? 'Medición de composición corporal actualizada.'
         : 'Medición de composición corporal registrada.'
     );
-    await recargar(true);
+    const actualizadas = await recargar(true);
+    if (
+      medicion?.id &&
+      Array.isArray(actualizadas) &&
+      actualizadas.some((item) => item.id === medicion.id)
+    ) {
+      setSeleccionadaId(medicion.id);
+    }
     onCambio?.(medicion);
   };
 
@@ -401,12 +410,49 @@ export default function PanelComposicionCorporal({
     if (!esPdf) {
       setArchivoImportar(null);
       setErrorImportar('Selecciona un archivo en formato PDF.');
+      if (archivoRef.current) archivoRef.current.value = '';
       return;
     }
-    // Fase futura: aquí se leerá el PDF y se precargará el formulario.
-    // Por ahora solo se muestra el nombre del archivo, sin procesarlo.
+    if (archivo.size > 10 * 1024 * 1024) {
+      setArchivoImportar(null);
+      setErrorImportar('El archivo PDF no debe superar 10 MB.');
+      if (archivoRef.current) archivoRef.current.value = '';
+      return;
+    }
     setErrorImportar('');
     setArchivoImportar(archivo);
+  };
+
+  const importarArchivo = async () => {
+    if (!archivoImportar || importando) return;
+    if (!pacienteId) {
+      setErrorImportar('Selecciona un paciente antes de importar el PDF.');
+      return;
+    }
+    setImportando(true);
+    setErrorImportar('');
+    try {
+      const medicion = await apiArchivo(
+        `/composicion-corporal/importar-pdf?paciente_id=${encodeURIComponent(pacienteId)}`,
+        { body: archivoImportar, tipoContenido: 'application/pdf' }
+      );
+      const nombreArchivo = archivoImportar.name;
+      cerrarImportar();
+      notificar(`Informe “${nombreArchivo}” importado correctamente.`);
+      const actualizadas = await recargar(true);
+      if (
+        medicion?.id &&
+        Array.isArray(actualizadas) &&
+        actualizadas.some((item) => item.id === medicion.id)
+      ) {
+        setSeleccionadaId(medicion.id);
+      }
+      onCambio?.(medicion);
+    } catch (err) {
+      setErrorImportar(err?.message || 'No se pudo importar el PDF.');
+    } finally {
+      setImportando(false);
+    }
   };
 
   const importarManualmente = () => {
@@ -457,8 +503,8 @@ export default function PanelComposicionCorporal({
             </Titulo>
             <p className="mt-1 max-w-2xl text-sm leading-relaxed text-tinta/60">
               {esMedico
-                ? 'Mediciones de bioimpedancia del paciente. Registra, edita o descarga cada informe en PDF.'
-                : 'Consulta tu evolución de peso y composición corporal. Puedes descargar cada informe en PDF.'}
+                ? 'Mediciones de bioimpedancia del paciente. Registra, importa desde PDF, edita o descarga cada informe.'
+                : 'Consulta tu última medición de peso y composición corporal. Puedes descargar el informe en PDF.'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -524,7 +570,7 @@ export default function PanelComposicionCorporal({
             }
             descripcion={
               esMedico
-                ? 'Registra la primera medición de bioimpedancia para este paciente. La importación desde PDF estará disponible próximamente.'
+                ? 'Registra la primera medición de bioimpedancia para este paciente o importa el informe PDF de la báscula.'
                 : 'Aún no tienes una medición registrada. Pregúntale a tu médico en tu próxima consulta.'
             }
             accion={
@@ -545,7 +591,7 @@ export default function PanelComposicionCorporal({
         </div>
       ) : (
         <>
-          {lista.length > 1 && (
+          {esMedico && lista.length > 1 && (
             <section className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-tinta/50">
                 <CalendarDays size={13} className="text-cat-biometria" />
@@ -645,6 +691,7 @@ export default function PanelComposicionCorporal({
                 metrica={metrica}
                 medicion={seleccionada}
                 anterior={anterior}
+                mostrarComparacion={esMedico}
               />
             ))}
           </section>
@@ -695,7 +742,7 @@ export default function PanelComposicionCorporal({
               <div className="flex items-center gap-2">
                 <Activity size={16} className="text-cat-biometria" />
                 <h3 className="text-sm font-semibold text-tinta">
-                  Todas las mediciones
+                  {esMedico ? 'Todas las mediciones' : 'Resultados de tu última medición'}
                 </h3>
                 <span className="text-[11px] text-tinta/45">
                   {fechaMedia(fechaInput(seleccionada.fecha))}
@@ -833,6 +880,7 @@ export default function PanelComposicionCorporal({
             </p>
           </section>
 
+          {esMedico && (
           <section className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -881,7 +929,9 @@ export default function PanelComposicionCorporal({
               </p>
             )}
           </section>
+          )}
 
+          {esMedico && (
           <section className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -1004,6 +1054,7 @@ export default function PanelComposicionCorporal({
               </div>
             </div>
           </section>
+          )}
         </>
       )}
 
@@ -1095,20 +1146,28 @@ export default function PanelComposicionCorporal({
 
       <Modal
         abierto={modalImportar}
-        onCerrar={cerrarImportar}
+        onCerrar={() => {
+          if (!importando) cerrarImportar();
+        }}
         titulo="Importar desde PDF"
-        descripcion="Carga un informe de bioimpedancia en PDF para extraer sus valores automáticamente."
+        descripcion="Carga el informe de la báscula de bioimpedancia para registrar automáticamente la medición del paciente."
       >
         <div className="space-y-4">
           <div className="rounded-xl border border-dashed border-linea bg-papel px-4 py-6 text-center">
             <span className="mx-auto grid h-11 w-11 place-items-center rounded-2xl bg-cat-biometria-bg text-cat-biometria ring-1 ring-inset ring-cat-biometria/20">
-              <Upload size={20} />
+              {importando ? (
+                <Loader2 size={20} className="animate-spin" />
+              ) : (
+                <Upload size={20} />
+              )}
             </span>
             <p className="mt-3 text-sm font-medium text-tinta">
-              Selecciona el informe en PDF
+              {importando
+                ? 'Leyendo el informe PDF…'
+                : 'Selecciona el informe en PDF'}
             </p>
             <p className="mt-1 text-xs text-tinta/55">
-              Formato admitido: PDF · Máximo 10 MB
+              Formato admitido: PDF del informe de la báscula · Máximo 10 MB
             </p>
             <input
               ref={archivoRef}
@@ -1116,11 +1175,13 @@ export default function PanelComposicionCorporal({
               accept="application/pdf,.pdf"
               className="hidden"
               onChange={alSeleccionarArchivo}
+              disabled={importando}
             />
             <button
               type="button"
               onClick={() => archivoRef.current?.click()}
               className="btn-secondary btn-sm mt-4"
+              disabled={importando}
             >
               <FileText size={14} />
               Seleccionar PDF
@@ -1137,34 +1198,57 @@ export default function PanelComposicionCorporal({
               </p>
             )}
             {errorImportar && (
-              <p className="mt-2 text-xs font-medium text-alerta-clinica">{errorImportar}</p>
+              <p
+                role="alert"
+                className="mt-2 text-xs font-medium text-alerta-clinica"
+              >
+                {errorImportar}
+              </p>
             )}
           </div>
 
           <div className="flex items-start gap-2 rounded-xl border border-cat-biometria/20 bg-cat-biometria-bg/60 px-4 py-3 text-xs leading-relaxed text-tinta/70">
             <Info size={15} className="mt-0.5 shrink-0 text-cat-biometria" />
             <p>
-              <span className="font-semibold text-tinta">Función en preparación.</span> La lectura
-              automática del PDF estará disponible en una próxima fase; el archivo seleccionado no
-              se procesa ni se guarda todavía. Mientras tanto, puedes registrar los valores
-              manualmente.
+              <span className="font-semibold text-tinta">Lectura automática del informe.</span> Se
+              extraerán la fecha de medición impresa y todos los valores de la báscula (composición
+              corporal, control de peso, equilibrio, análisis segmentario, proporciones, grasa
+              segmentaria y recomendaciones). El PDF no se guarda; solo se registran los datos
+              leídos. El proceso puede tardar unos segundos.
             </p>
           </div>
 
           <div className="flex flex-col-reverse gap-2 border-t border-linea/70 pt-4 sm:flex-row sm:justify-end">
-            <button type="button" onClick={cerrarImportar} className="btn-secondary">
+            <button
+              type="button"
+              onClick={cerrarImportar}
+              className="btn-secondary"
+              disabled={importando}
+            >
               Cerrar
             </button>
             <button
               type="button"
+              onClick={importarArchivo}
               className="btn-primary"
-              disabled
-              title="Disponible en una próxima fase"
+              disabled={!archivoImportar || importando}
+              title={
+                !archivoImportar ? 'Selecciona un archivo PDF' : undefined
+              }
             >
-              <Upload size={16} />
-              Importar PDF
+              {importando ? (
+                <Loader2 size={16} className="animate-spin" />
+              ) : (
+                <Upload size={16} />
+              )}
+              {importando ? 'Leyendo PDF…' : 'Importar PDF'}
             </button>
-            <button type="button" onClick={importarManualmente} className="btn-secondary">
+            <button
+              type="button"
+              onClick={importarManualmente}
+              className="btn-secondary"
+              disabled={importando}
+            >
               <Plus size={16} />
               Registrar manualmente
             </button>
