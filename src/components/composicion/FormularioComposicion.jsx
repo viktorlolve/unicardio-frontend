@@ -6,7 +6,7 @@ import {
   CAMPOS_COMPOSICION,
   CLAVES_COMPOSICION,
   GRUPOS_COMPOSICION,
-  SUGERENCIAS_COMPLEXION,
+  grupoTieneDatosComposicion,
   rangoTextoComposicion,
 } from '../../data/composicionCorporal.js';
 
@@ -41,6 +41,26 @@ function validarCampo(campo, texto) {
     }.`;
   }
   return '';
+}
+
+/** Grupo plegable para los valores segmentarios y de equilibrio. */
+function GrupoAvanzado({ titulo, abiertoInicial, children }) {
+  const [abierto, setAbierto] = useState(Boolean(abiertoInicial));
+  return (
+    <details
+      open={abierto}
+      onToggle={(evento) => setAbierto(evento.currentTarget.open)}
+      className="rounded-xl border border-linea/70 bg-papel/40 px-4 py-3"
+    >
+      <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wide text-cat-biometria">
+        {titulo}
+        <span className="ml-2 font-normal normal-case tracking-normal text-tinta/45">
+          (avanzado)
+        </span>
+      </summary>
+      <div className="mt-4 space-y-4">{children}</div>
+    </details>
+  );
 }
 
 export default function FormularioComposicion({
@@ -139,6 +159,116 @@ export default function FormularioComposicion({
     }
   };
 
+  const renderCampo = (campo) => {
+    const id = `composicion-${campo.clave}`;
+    const error = errores[campo.clave];
+    const esTexto = campo.tipo === 'texto';
+    const esTextoLargo = Boolean(campo.multilinea);
+    const sugerencias = Array.isArray(campo.sugerencias) ? campo.sugerencias : [];
+    const listaId = sugerencias.length ? `${id}-sugerencias` : undefined;
+    const referencia =
+      campo.refMin !== null && campo.refMin !== undefined
+        ? `Ref. ${rangoTextoComposicion(campo)} ${campo.unidad}`
+        : '';
+    const anchoCompleto = esTexto || esTextoLargo;
+    return (
+      <div key={campo.clave} className={anchoCompleto ? 'sm:col-span-2' : ''}>
+        <div className="flex items-baseline justify-between gap-2">
+          <label className="label" htmlFor={id}>
+            {campo.etiqueta}
+          </label>
+          {referencia && (
+            <span className="dato-clinico mb-1.5 text-[10px] text-tinta/45">
+              {referencia}
+            </span>
+          )}
+        </div>
+        {esTextoLargo ? (
+          <textarea
+            id={id}
+            rows={3}
+            maxLength={campo.maxLength ?? 120}
+            className={`input resize-y ${error ? 'input-error' : ''}`}
+            placeholder={campo.placeholder}
+            value={form[campo.clave]}
+            onChange={(evento) => cambiar(campo.clave, evento.target.value)}
+          />
+        ) : esTexto ? (
+          <>
+            <input
+              id={id}
+              type="text"
+              list={listaId}
+              maxLength={campo.maxLength ?? 120}
+              className={`input ${error ? 'input-error' : ''}`}
+              placeholder={campo.placeholder}
+              value={form[campo.clave]}
+              onChange={(evento) => cambiar(campo.clave, evento.target.value)}
+            />
+            {listaId && (
+              <datalist id={listaId}>
+                {sugerencias.map((sugerencia) => (
+                  <option key={sugerencia} value={sugerencia} />
+                ))}
+              </datalist>
+            )}
+          </>
+        ) : (
+          <div className="relative">
+            <input
+              id={id}
+              type="number"
+              inputMode={campo.tipo === 'entero' ? 'numeric' : 'decimal'}
+              step={campo.paso}
+              min={campo.min}
+              max={campo.max}
+              className={`input ${campo.unidad ? 'pr-14' : ''} ${
+                error ? 'input-error' : ''
+              }`}
+              placeholder={campo.tipo === 'entero' ? '0' : '0,0'}
+              value={form[campo.clave]}
+              onChange={(evento) => cambiar(campo.clave, evento.target.value)}
+            />
+            {campo.unidad && (
+              <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[11px] font-medium text-tinta/45">
+                {campo.unidad}
+              </span>
+            )}
+          </div>
+        )}
+        {campo.ayuda && !error && (
+          <p className="mt-1 text-[11px] text-tinta/50">{campo.ayuda}</p>
+        )}
+        {error && (
+          <p className="mt-1 text-[11px] font-medium text-alerta-clinica">{error}</p>
+        )}
+      </div>
+    );
+  };
+
+  const renderGrupo = (grupo) => {
+    const campos = CAMPOS_COMPOSICION.filter((campo) => campo.grupo === grupo.clave);
+    const contenido = (
+      <fieldset key={grupo.clave} className="space-y-3">
+        <legend className="flex w-full items-center gap-2 text-xs font-semibold uppercase tracking-wide text-cat-biometria">
+          <span className="h-3.5 w-1 rounded-full bg-cat-biometria" aria-hidden="true" />
+          {grupo.titulo}
+        </legend>
+        <div className="grid gap-4 sm:grid-cols-2">{campos.map(renderCampo)}</div>
+      </fieldset>
+    );
+    if (!grupo.avanzado) return contenido;
+    return (
+      <GrupoAvanzado
+        key={grupo.clave}
+        titulo={grupo.titulo}
+        abiertoInicial={grupoTieneDatosComposicion(medicion, grupo.clave)}
+      >
+        {contenido}
+      </GrupoAvanzado>
+    );
+  };
+
   return (
     <form onSubmit={enviar} className="space-y-5" noValidate>
       <div className="rounded-xl border border-cat-biometria/20 bg-cat-biometria-bg/60 px-4 py-3 text-xs leading-relaxed text-tinta/70">
@@ -179,89 +309,7 @@ export default function FormularioComposicion({
         </div>
       </div>
 
-      {GRUPOS_COMPOSICION.map((grupo) => {
-        const campos = CAMPOS_COMPOSICION.filter((campo) => campo.grupo === grupo.clave);
-        return (
-          <fieldset key={grupo.clave} className="space-y-3">
-            <legend className="flex w-full items-center gap-2 text-xs font-semibold uppercase tracking-wide text-cat-biometria">
-              <span className="h-3.5 w-1 rounded-full bg-cat-biometria" aria-hidden="true" />
-              {grupo.titulo}
-            </legend>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {campos.map((campo) => {
-                const id = `composicion-${campo.clave}`;
-                const error = errores[campo.clave];
-                const esTexto = campo.tipo === 'texto';
-                const referencia =
-                  campo.refMin !== null && campo.refMin !== undefined
-                    ? `Ref. ${rangoTextoComposicion(campo)} ${campo.unidad}`
-                    : '';
-                return (
-                  <div key={campo.clave} className={esTexto ? 'sm:col-span-2' : ''}>
-                    <div className="flex items-baseline justify-between gap-2">
-                      <label className="label" htmlFor={id}>
-                        {campo.etiqueta}
-                      </label>
-                      {referencia && (
-                        <span className="dato-clinico mb-1.5 text-[10px] text-tinta/45">
-                          {referencia}
-                        </span>
-                      )}
-                    </div>
-                    {esTexto ? (
-                      <>
-                        <input
-                          id={id}
-                          type="text"
-                          list="composicion-complexion-sugerencias"
-                          maxLength={campo.maxLength ?? 120}
-                          className={`input ${error ? 'input-error' : ''}`}
-                          placeholder={campo.placeholder}
-                          value={form[campo.clave]}
-                          onChange={(evento) => cambiar(campo.clave, evento.target.value)}
-                        />
-                        <datalist id="composicion-complexion-sugerencias">
-                          {SUGERENCIAS_COMPLEXION.map((sugerencia) => (
-                            <option key={sugerencia} value={sugerencia} />
-                          ))}
-                        </datalist>
-                      </>
-                    ) : (
-                      <div className="relative">
-                        <input
-                          id={id}
-                          type="number"
-                          inputMode={campo.tipo === 'entero' ? 'numeric' : 'decimal'}
-                          step={campo.paso}
-                          min={campo.min}
-                          max={campo.max}
-                          className={`input ${campo.unidad ? 'pr-14' : ''} ${
-                            error ? 'input-error' : ''
-                          }`}
-                          placeholder={campo.tipo === 'entero' ? '0' : '0,0'}
-                          value={form[campo.clave]}
-                          onChange={(evento) => cambiar(campo.clave, evento.target.value)}
-                        />
-                        {campo.unidad && (
-                          <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[11px] font-medium text-tinta/45">
-                            {campo.unidad}
-                          </span>
-                        )}
-                      </div>
-                    )}
-                    {campo.ayuda && !error && (
-                      <p className="mt-1 text-[11px] text-tinta/50">{campo.ayuda}</p>
-                    )}
-                    {error && (
-                      <p className="mt-1 text-[11px] font-medium text-alerta-clinica">{error}</p>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </fieldset>
-        );
-      })}
+      {GRUPOS_COMPOSICION.map(renderGrupo)}
 
       <div>
         <label className="label" htmlFor="composicion-notas">

@@ -38,7 +38,9 @@ import {
   campoFueraDeRango,
   diferenciaComposicion,
   formatearValorComposicion,
+  grupoTieneDatosComposicion,
   rangoTextoComposicion,
+  referenciaEscalaComposicion,
 } from '../../data/composicionCorporal.js';
 
 const METRICAS_DESTACADAS = [
@@ -47,6 +49,38 @@ const METRICAS_DESTACADAS = [
   { clave: 'grasa_corporal_pct', icono: Percent },
   { clave: 'edad_metabolica_anios', icono: Flame },
 ];
+
+const PERIODOS_TENDENCIA = [
+  { clave: 'todo', etiqueta: 'Todo' },
+  { clave: '3', etiqueta: '3 meses' },
+  { clave: '6', etiqueta: '6 meses' },
+  { clave: '12', etiqueta: '12 meses' },
+];
+
+const PARES_VALORACION_NUTRICIONAL = [
+  ['agua_corporal', 'Agua corporal'],
+  ['proteina', 'Proteína'],
+  ['masa_grasa', 'Masa grasa corporal'],
+  ['masa_osea', 'Masa ósea'],
+];
+
+const PARES_FUERZA_CORPORAL = [
+  ['superior', 'Superior'],
+  ['inferior', 'Inferior'],
+  ['musculo', 'Músculo'],
+];
+
+function listarValoracionesEscala(objeto, pares) {
+  if (!objeto || typeof objeto !== 'object' || Array.isArray(objeto)) return [];
+  return pares
+    .map(([clave, etiqueta]) => ({ clave, etiqueta, estado: objeto[clave] }))
+    .filter(
+      (item) =>
+        item.estado !== null &&
+        item.estado !== undefined &&
+        String(item.estado).trim() !== ''
+    );
+}
 
 function tieneReferencia(campo) {
   return (
@@ -193,6 +227,7 @@ export default function PanelComposicionCorporal({
   const [errorImportar, setErrorImportar] = useState('');
   const [descargando, setDescargando] = useState(false);
   const [errorDescarga, setErrorDescarga] = useState('');
+  const [periodo, setPeriodo] = useState('todo');
   const archivoRef = useRef(null);
 
   const lista = useMemo(() => {
@@ -235,9 +270,18 @@ export default function PanelComposicionCorporal({
       .sort((a, b) =>
         String(fechaInput(a.fecha)).localeCompare(String(fechaInput(b.fecha)))
       );
+    let desde = null;
+    if (periodo !== 'todo') {
+      const limite = new Date();
+      limite.setMonth(limite.getMonth() - Number(periodo));
+      desde = fechaInput(limite);
+    }
+    const enPeriodo = desde
+      ? ordenadas.filter((m) => (fechaInput(m.fecha) || '') >= desde)
+      : ordenadas;
     const mapa = {};
     for (const tendencia of TENDENCIAS_COMPOSICION) {
-      mapa[tendencia.clave] = ordenadas
+      mapa[tendencia.clave] = enPeriodo
         .filter(
           (m) =>
             m[tendencia.clave] !== null &&
@@ -250,7 +294,25 @@ export default function PanelComposicionCorporal({
         }));
     }
     return mapa;
-  }, [lista]);
+  }, [lista, periodo]);
+
+  const tendenciasConDatos = useMemo(
+    () => TENDENCIAS_COMPOSICION.filter((tendencia) => (series[tendencia.clave] ?? []).length > 0),
+    [series]
+  );
+
+  const valoracionNutricional = listarValoracionesEscala(
+    seleccionada?.evaluaciones_escala?.evaluacion_nutricional,
+    PARES_VALORACION_NUTRICIONAL
+  );
+  const valoracionFuerza = listarValoracionesEscala(
+    seleccionada?.evaluaciones_escala?.fuerza_corporal,
+    PARES_FUERZA_CORPORAL
+  );
+  const bloquesValoracion = [
+    { titulo: 'Evaluación nutricional', items: valoracionNutricional },
+    { titulo: 'Fuerza corporal', items: valoracionFuerza },
+  ].filter((bloque) => bloque.items.length > 0);
 
   const descargarPdf = async (medicion) => {
     if (!medicion || descargando) return;
@@ -596,6 +658,38 @@ export default function PanelComposicionCorporal({
             </section>
           )}
 
+          {bloquesValoracion.length > 0 && (
+            <section className="card p-4 sm:p-5">
+              <div className="flex items-center gap-2">
+                <Activity size={16} className="text-cat-biometria" />
+                <h3 className="text-sm font-semibold text-tinta">Valoraciones de la escala</h3>
+              </div>
+              <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                {bloquesValoracion.map((bloque) => (
+                  <div
+                    key={bloque.titulo}
+                    className="rounded-xl border border-linea/70 bg-papel/40 p-3"
+                  >
+                    <p className="eyebrow text-tinta/45">{bloque.titulo}</p>
+                    <dl className="mt-2 divide-y divide-linea/50">
+                      {bloque.items.map((item) => (
+                        <div
+                          key={item.clave}
+                          className="flex items-center justify-between gap-3 py-1.5"
+                        >
+                          <dt className="text-xs text-tinta/65">{item.etiqueta}</dt>
+                          <dd className="text-xs font-medium text-tinta/75">
+                            {String(item.estado)}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
           <section className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -608,13 +702,47 @@ export default function PanelComposicionCorporal({
                 </span>
               </div>
               <span className="text-[11px] text-tinta/45">
-                {CAMPOS_COMPOSICION.length} valores · 5 grupos
+                {CAMPOS_COMPOSICION.length} valores · {GRUPOS_COMPOSICION.length} grupos
               </span>
             </div>
             <div className="grid gap-4 md:grid-cols-2">
               {GRUPOS_COMPOSICION.map((grupo) => {
-                const campos = CAMPOS_COMPOSICION.filter(
+                const camposGrupo = CAMPOS_COMPOSICION.filter(
                   (campo) => campo.grupo === grupo.clave
+                );
+                const conDatos = grupoTieneDatosComposicion(seleccionada, grupo.clave);
+                if (grupo.avanzado && !conDatos) {
+                  return (
+                    <article
+                      key={grupo.clave}
+                      className="card border-l-2 border-l-cat-biometria/40 p-4 sm:p-5"
+                    >
+                      <h4 className="text-xs font-semibold uppercase tracking-wide text-cat-biometria/70">
+                        {grupo.titulo}
+                      </h4>
+                      <p className="mt-2 text-xs text-tinta/45">
+                        Sin datos registrados en esta medición.
+                      </p>
+                    </article>
+                  );
+                }
+                const camposVisibles = grupo.avanzado
+                  ? camposGrupo.filter((campo) => {
+                      const valor = seleccionada[campo.clave];
+                      return (
+                        valor !== null &&
+                        valor !== undefined &&
+                        String(valor).trim() !== ''
+                      );
+                    })
+                  : camposGrupo;
+                const camposFila = camposVisibles.filter((campo) => !campo.bloque);
+                const camposBloque = camposVisibles.filter(
+                  (campo) =>
+                    campo.bloque &&
+                    seleccionada[campo.clave] !== null &&
+                    seleccionada[campo.clave] !== undefined &&
+                    String(seleccionada[campo.clave]).trim() !== ''
                 );
                 return (
                   <article
@@ -625,10 +753,11 @@ export default function PanelComposicionCorporal({
                       {grupo.titulo}
                     </h4>
                     <dl className="mt-2 divide-y divide-linea/50">
-                      {campos.map((campo) => {
+                      {camposFila.map((campo) => {
                         const valor = seleccionada[campo.clave] ?? null;
                         const fuera = campoFueraDeRango(campo, valor);
                         const referencia = tieneReferencia(campo);
+                        const escala = referenciaEscalaComposicion(seleccionada, campo);
                         return (
                           <div
                             key={campo.clave}
@@ -643,6 +772,11 @@ export default function PanelComposicionCorporal({
                               {referencia && (
                                 <span className="dato-clinico mt-0.5 block text-[10px] text-tinta/40">
                                   Ref. {rangoTextoComposicion(campo)} {campo.unidad}
+                                </span>
+                              )}
+                              {escala && (
+                                <span className="dato-clinico mt-0.5 block text-[10px] text-tinta/40">
+                                  Escala: {escala}
                                 </span>
                               )}
                             </dt>
@@ -680,32 +814,72 @@ export default function PanelComposicionCorporal({
                         );
                       })}
                     </dl>
+                    {camposBloque.map((campo) => (
+                      <div key={campo.clave} className="mt-3 rounded-xl bg-papel/70 p-3">
+                        <p className="eyebrow text-cat-biometria">{campo.etiqueta}</p>
+                        <p className="mt-1.5 whitespace-pre-line text-xs leading-relaxed text-tinta/75">
+                          {String(seleccionada[campo.clave])}
+                        </p>
+                      </div>
+                    ))}
                   </article>
                 );
               })}
             </div>
             <p className="text-[11px] leading-relaxed text-tinta/45">
-              Los rangos de referencia aplican al IMC (18,5 – 24,9), la grasa visceral (1 – 9) y
-              el agua corporal total (50 – 65 %). El resto de los valores no tiene un rango fijo y
-              debe interpretarse en contexto clínico.
+              Los rangos de referencia fijos aplican al IMC (18,5 – 24,9), la grasa visceral (1 – 9)
+              y el agua corporal total (50 – 65 %). Los rangos y valoraciones de la escala se
+              muestran como información del equipo y no como alerta clínica.
             </p>
           </section>
 
           <section className="space-y-3">
-            <div className="flex items-center gap-2">
-              <TrendingUp size={16} className="text-cat-biometria" />
-              <h3 className="text-sm font-semibold text-tinta">Tendencias en el tiempo</h3>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <TrendingUp size={16} className="text-cat-biometria" />
+                <h3 className="text-sm font-semibold text-tinta">Tendencias en el tiempo</h3>
+              </div>
+              <div
+                className="flex flex-wrap gap-1.5"
+                role="group"
+                aria-label="Periodo de las tendencias"
+              >
+                {PERIODOS_TENDENCIA.map((opcion) => {
+                  const activo = periodo === opcion.clave;
+                  return (
+                    <button
+                      key={opcion.clave}
+                      type="button"
+                      onClick={() => setPeriodo(opcion.clave)}
+                      aria-pressed={activo}
+                      className={`rounded-full px-3 py-1 text-[11px] font-semibold ring-1 ring-inset transition ${
+                        activo
+                          ? 'bg-cat-biometria text-white ring-cat-biometria'
+                          : 'bg-white text-tinta/60 ring-linea hover:text-tinta hover:ring-cat-biometria/40'
+                      }`}
+                    >
+                      {opcion.etiqueta}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-            <div className="grid gap-4 md:grid-cols-2">
-              {TENDENCIAS_COMPOSICION.map((tendencia) => (
-                <GraficoTendencia
-                  key={tendencia.clave}
-                  titulo={tendencia.titulo}
-                  unidad={tendencia.unidad}
-                  datos={series[tendencia.clave] ?? []}
-                />
-              ))}
-            </div>
+            {tendenciasConDatos.length > 0 ? (
+              <div className="grid gap-4 md:grid-cols-2">
+                {tendenciasConDatos.map((tendencia) => (
+                  <GraficoTendencia
+                    key={tendencia.clave}
+                    titulo={tendencia.titulo}
+                    unidad={tendencia.unidad}
+                    datos={series[tendencia.clave] ?? []}
+                  />
+                ))}
+              </div>
+            ) : (
+              <p className="card p-4 text-xs text-tinta/50">
+                No hay valores para graficar en el periodo seleccionado.
+              </p>
+            )}
           </section>
 
           <section className="space-y-3">
