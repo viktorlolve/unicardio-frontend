@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
+  Activity,
   CalendarCheck2,
   CalendarDays,
   ChevronRight,
@@ -29,6 +30,7 @@ const NAV = [
   { to: '/medico/hoy', etiqueta: 'Hoy', icono: CalendarCheck2, roles: ['medico', 'staff'] },
   { to: '/medico/resumen', etiqueta: 'Resumen', icono: LayoutDashboard, roles: ['medico', 'staff'], exacto: true },
   { to: '/medico/pacientes', etiqueta: 'Pacientes', icono: Users, roles: ['medico', 'staff'] },
+  { to: '/medico/composicion-corporal', etiqueta: 'Composición corporal', icono: Activity, roles: ['medico', 'staff'] },
   { to: '/medico/agenda', etiqueta: 'Agenda', icono: CalendarDays, roles: ['medico', 'staff'], exacto: true },
   { to: '/medico/agenda/configuracion', etiqueta: 'Configurar agenda', icono: Settings, roles: ['medico', 'staff'] },
   { to: '/medico/laboratorio', etiqueta: 'Laboratorio', icono: FlaskConical, roles: ['medico', 'staff'] },
@@ -41,6 +43,7 @@ const TITULOS = [
   { prefijo: '/medico/hoy', titulo: 'Hoy', sub: 'Citas médicas y de laboratorio' },
   { prefijo: '/medico/pacientes/', titulo: 'Expediente del paciente', sub: 'Historial clínico' },
   { prefijo: '/medico/pacientes', titulo: 'Pacientes', sub: 'Cartera de la unidad' },
+  { prefijo: '/medico/composicion-corporal', titulo: 'Composición corporal', sub: 'Seguimiento de peso y bioimpedancia' },
   { prefijo: '/medico/agenda/configuracion', titulo: 'Configurar agenda', sub: 'Agenda médica y laboratorio' },
   { prefijo: '/medico/agenda', titulo: 'Agenda', sub: 'Citas médicas y laboratorio' },
   { prefijo: '/medico/laboratorio', titulo: 'Laboratorio clínico', sub: 'Exámenes y resultados' },

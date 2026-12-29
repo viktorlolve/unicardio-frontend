@@ -11,6 +11,7 @@ import DashboardMedico from './pages/medico/DashboardMedico.jsx';
 import Hoy from './pages/medico/Hoy.jsx';
 import Pacientes from './pages/medico/Pacientes.jsx';
 import PacienteDetalle from './pages/medico/PacienteDetalle.jsx';
+import ComposicionCorporalMedico from './pages/medico/ComposicionCorporalMedico.jsx';
 import Agenda from './pages/medico/Agenda.jsx';
 import AgendaConfiguracion from './pages/medico/AgendaConfiguracion.jsx';
 import GestionUsuarios from './pages/medico/GestionUsuarios.jsx';
@@ -74,6 +75,7 @@ export default function App() {
         <Route path="resumen" element={<DashboardMedico />} />
         <Route path="pacientes" element={<Pacientes />} />
         <Route path="pacientes/:id" element={<PacienteDetalle />} />
+        <Route path="composicion-corporal" element={<ComposicionCorporalMedico />} />
         <Route path="agenda" element={<Agenda />} />
         <Route path="agenda/configuracion" element={<AgendaConfiguracion />} />
         <Route path="usuarios" element={<GestionUsuarios />} />
