@@ -18,13 +18,14 @@ import EmptyState from '../../components/EmptyState.jsx';
 import Modal from '../../components/Modal.jsx';
 import StatCard from '../../components/StatCard.jsx';
 import { Cargando, ErrorEstado } from '../../components/Cargando.jsx';
+import FilaResultado from '../../components/laboratorio/FilaResultado.jsx';
 import FormularioResultados from '../../components/laboratorio/FormularioResultados.jsx';
 import SolicitarExamen from '../../components/laboratorio/SolicitarExamen.jsx';
 import { useFetch } from '../../hooks/useFetch.js';
 import { useToast } from '../../hooks/useToast.jsx';
 import { configEstadoExamen } from '../../data/estados.js';
 import { descargarPdfEstudio } from '../../utils/descargarPdf.js';
-import { fechaMedia, rangoReferencia } from '../../utils/formato.js';
+import { fechaMedia } from '../../utils/formato.js';
 
 const FILTROS = [
   { clave: 'todos', etiqueta: 'Todos', icono: FlaskConical },
@@ -331,54 +332,10 @@ export default function Laboratorio() {
                   {examen.estado === 'cargado' && abierto && (
                     <div className="border-t border-linea/70">
                       {examen.resultados.length > 0 ? (
-                        <div className="overflow-x-auto">
-                          <table className="tabla min-w-[560px]">
-                            <thead>
-                              <tr>
-                                <th>Parámetro</th>
-                                <th className="text-right">Resultado</th>
-                                <th className="text-right">Unidad</th>
-                                <th className="text-right">Referencia</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {examen.resultados.map((resultado) => (
-                                <tr key={resultado.id}>
-                                  <td className="text-sm font-medium text-tinta">
-                                    {resultado.parametro?.nombre_parametro}
-                                  </td>
-                                  <td className="text-right">
-                                    <span
-                                      className={`dato-clinico text-sm font-medium ${
-                                        resultado.fuera_de_rango
-                                          ? 'text-alerta-clinica'
-                                          : 'text-tinta'
-                                      }`}
-                                    >
-                                      {resultado.valor}
-                                    </span>
-                                    {resultado.fuera_de_rango && (
-                                      <span
-                                        className="ml-1.5 text-sm text-alerta-clinica"
-                                        aria-label="Fuera de rango"
-                                      >
-                                        ⚠
-                                      </span>
-                                    )}
-                                  </td>
-                                  <td className="dato-clinico text-right text-xs text-tinta/60">
-                                    {resultado.parametro?.unidad || '—'}
-                                  </td>
-                                  <td className="dato-clinico text-right text-xs text-tinta/60">
-                                    {rangoReferencia(
-                                      resultado.parametro?.rango_referencia_min,
-                                      resultado.parametro?.rango_referencia_max
-                                    )}
-                                  </td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
+                        <div className="divide-y divide-linea/60">
+                          {examen.resultados.map((resultado) => (
+                            <FilaResultado key={resultado.id} resultado={resultado} />
+                          ))}
                         </div>
                       ) : (
                         <p className="px-5 py-5 text-sm text-tinta/50">

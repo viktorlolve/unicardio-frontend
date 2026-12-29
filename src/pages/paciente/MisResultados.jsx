@@ -10,9 +10,10 @@ import {
 import Badge from '../../components/Badge.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import { Cargando, ErrorEstado } from '../../components/Cargando.jsx';
+import FilaResultado from '../../components/laboratorio/FilaResultado.jsx';
 import { useFetch } from '../../hooks/useFetch.js';
 import { configEstadoExamen } from '../../data/estados.js';
-import { fechaMedia, rangoReferencia } from '../../utils/formato.js';
+import { fechaMedia } from '../../utils/formato.js';
 
 const FILTROS = [
   { clave: 'todos', etiqueta: 'Todos', icono: FlaskConical },
@@ -242,56 +243,10 @@ export default function MisResultados() {
                     {examen.estado === 'cargado' && abierto && (
                       <div className="border-t border-linea/70">
                         {examen.resultados.length > 0 ? (
-                          <div className="overflow-x-auto">
-                            <table className="tabla min-w-[520px]">
-                              <thead>
-                                <tr>
-                                  <th>Parámetro</th>
-                                  <th className="text-right">Resultado</th>
-                                  <th className="text-right">Referencia</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                {examen.resultados.map((resultado) => (
-                                  <tr key={resultado.id}>
-                                    <td className="text-sm font-medium text-tinta">
-                                      {resultado.parametro?.nombre_parametro}
-                                    </td>
-                                    <td className="text-right">
-                                      <span
-                                        className={`dato-clinico text-sm font-medium ${
-                                          resultado.fuera_de_rango
-                                            ? 'text-alerta-clinica'
-                                            : 'text-tinta'
-                                        }`}
-                                      >
-                                        {resultado.valor}
-                                      </span>
-                                      {resultado.parametro?.unidad && (
-                                        <span className="ml-1 text-[11px] font-medium text-tinta/50">
-                                          {resultado.parametro.unidad}
-                                        </span>
-                                      )}
-                                      {resultado.fuera_de_rango && (
-                                        <span
-                                          className="ml-1.5 text-sm text-alerta-clinica"
-                                          aria-label="Fuera de rango"
-                                        >
-                                          ⚠
-                                        </span>
-                                      )}
-                                    </td>
-                                    <td className="dato-clinico text-right text-xs text-tinta/60">
-                                      {rangoReferencia(
-                                        resultado.parametro?.rango_referencia_min,
-                                        resultado.parametro?.rango_referencia_max,
-                                        resultado.parametro?.unidad
-                                      )}
-                                    </td>
-                                  </tr>
-                                ))}
-                              </tbody>
-                            </table>
+                          <div className="divide-y divide-linea/60">
+                            {examen.resultados.map((resultado) => (
+                              <FilaResultado key={resultado.id} resultado={resultado} />
+                            ))}
                           </div>
                         ) : (
                           <p className="px-5 py-5 text-sm text-tinta/50">
