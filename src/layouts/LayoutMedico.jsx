@@ -116,7 +116,7 @@ function ContenidoSidebar({ items, noLeidos, usuario, onCerrarSesion, onNavegar 
             <MapPin size={13} />
             <span className="text-xs font-semibold">Sede Principal</span>
           </div>
-          <p className="mt-0.5 pl-5 text-[11px] text-white/50">Caracas, Venezuela</p>
+          <p className="mt-0.5 pl-5 text-[11px] text-white/50">Hospital Metropolitano del Norte, Piso 2 consultorio 45</p>
 
           <div className="mt-3 flex items-center gap-2.5 border-t border-white/10 pt-3">
             <Avatar nombre={usuario?.nombre} tamano="sm" className="ring-white/20" />

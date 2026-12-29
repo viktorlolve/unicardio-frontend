@@ -20,8 +20,8 @@ import TablaPrecios from '../components/TablaPrecios.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
 
 const CONTACTO = {
-  direccion: 'Sede principal · Caracas, Venezuela',
-  telefono: '+58 212-000-0000',
+  direccion: 'Sede principal · Naguanagua, Carabobo',
+  telefono: '+58 414-4284844',
   correo: 'contacto@unicardioha.com',
 };
 
