@@ -1,15 +1,19 @@
 import { Link } from 'react-router-dom';
 import {
+  Activity,
   ArrowRight,
   CalendarDays,
   CalendarPlus,
   ChevronRight,
   Clock3,
   FileText,
+  Flame,
   FlaskConical,
   HeartPulse,
   MessageCircle,
+  Percent,
   Pill,
+  Scale,
   ShieldCheck,
   Stethoscope,
   TestTube,
@@ -37,6 +41,19 @@ import {
   nombreCorto,
   saludo,
 } from '../../utils/formato.js';
+import {
+  campoComposicion,
+  campoFueraDeRango,
+  formatearValorComposicion,
+  rangoTextoComposicion,
+} from '../../data/composicionCorporal.js';
+
+const METRICAS_COMPOSICION_RESUMEN = [
+  { clave: 'peso_kg', icono: Scale },
+  { clave: 'imc', icono: Activity },
+  { clave: 'grasa_corporal_pct', icono: Percent },
+  { clave: 'masa_grasa_kg', icono: Flame },
+];
 
 const ACCESOS = [
   {
@@ -81,6 +98,12 @@ export default function InicioPaciente() {
   const { datos, cargando, error, recargar } = useFetch('/pacientes/mi-perfil', {
     intervalo: 30000,
   });
+  const {
+    datos: medicionesComposicion,
+    cargando: cargandoComposicion,
+    error: errorComposicion,
+    recargar: recargarComposicion,
+  } = useFetch('/composicion-corporal', { intervalo: 30000 });
 
   if (cargando && !datos) {
     return (
@@ -123,6 +146,10 @@ export default function InicioPaciente() {
   );
   const ultimoLaboratorio = examenes.find((examen) => examen.estado === 'cargado');
   const examenesPendientes = examenes.filter((examen) => examen.estado === 'pendiente').length;
+  const ultimaMedicion =
+    Array.isArray(medicionesComposicion) && medicionesComposicion.length > 0
+      ? medicionesComposicion[0]
+      : null;
 
   const alertas = examenes.flatMap((examen) =>
     examen.resultados
@@ -242,6 +269,136 @@ export default function InicioPaciente() {
           </Link>
         </div>
       )}
+
+      <section className="card p-6 sm:p-8">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="eyebrow">Composición corporal</p>
+            <h2 className="mt-1 text-lg font-bold text-tinta">
+              {ultimaMedicion ? 'Tu última toma de peso' : 'Sin mediciones registradas'}
+            </h2>
+          </div>
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-cat-biometria-bg text-cat-biometria ring-1 ring-inset ring-cat-biometria/15">
+            <Scale size={19} />
+          </span>
+        </div>
+
+        {cargandoComposicion && !ultimaMedicion ? (
+          <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, indice) => (
+              <div key={indice} className="skeleton h-24 rounded-2xl" />
+            ))}
+          </div>
+        ) : errorComposicion && !ultimaMedicion ? (
+          <div className="mt-5 flex flex-col items-start justify-between gap-3 rounded-2xl border border-dashed border-linea bg-papel/60 p-5 sm:flex-row sm:items-center">
+            <p className="text-sm text-tinta/70">
+              No se pudo cargar tu información de composición corporal.
+            </p>
+            <button
+              type="button"
+              onClick={() => recargarComposicion()}
+              className="btn-secondary btn-sm shrink-0"
+            >
+              Reintentar
+            </button>
+          </div>
+        ) : ultimaMedicion ? (
+          <>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+              <p className="inline-flex flex-wrap items-center gap-1.5 text-xs font-medium text-tinta/60">
+                <CalendarDays size={14} className="text-cat-biometria" />
+                Última toma:
+                <span className="font-semibold text-tinta">
+                  {fechaCalendario(fechaInput(ultimaMedicion.fecha))}
+                </span>
+              </p>
+              <Link
+                to="/paciente/composicion-corporal"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-carmesi hover:text-carmesi-oscuro"
+              >
+                Ver composición corporal
+                <ChevronRight size={14} />
+              </Link>
+            </div>
+
+            <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              {METRICAS_COMPOSICION_RESUMEN.map(({ clave, icono: Icono }) => {
+                const campo = campoComposicion(clave);
+                const valor = ultimaMedicion[clave] ?? null;
+                const fuera = campoFueraDeRango(campo, valor);
+                const tieneReferencia =
+                  (campo?.refMin !== null && campo?.refMin !== undefined) ||
+                  (campo?.refMax !== null && campo?.refMax !== undefined);
+                return (
+                  <div
+                    key={clave}
+                    className="rounded-2xl bg-papel px-4 py-3.5 ring-1 ring-inset ring-linea"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="flex min-w-0 items-center gap-1.5 text-[11px] font-semibold text-tinta/55">
+                        <Icono
+                          size={13}
+                          className={`shrink-0 ${
+                            fuera ? 'text-alerta-clinica' : 'text-cat-biometria'
+                          }`}
+                        />
+                        <span className="truncate">{campo.etiqueta}</span>
+                      </span>
+                      {tieneReferencia && (
+                        <span className="dato-clinico shrink-0 text-[10px] text-tinta/40">
+                          Ref. {rangoTextoComposicion(campo)}
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-2 flex flex-wrap items-baseline gap-1.5">
+                      <span
+                        className={`dato-clinico text-2xl font-medium ${
+                          fuera ? 'text-alerta-clinica' : 'text-tinta'
+                        }`}
+                      >
+                        {formatearValorComposicion(campo, valor)}
+                      </span>
+                      {valor !== null && valor !== undefined && campo.unidad && (
+                        <span className="text-[11px] font-medium text-tinta/45">
+                          {campo.unidad}
+                        </span>
+                      )}
+                      {fuera && (
+                        <span
+                          className="text-sm font-medium text-alerta-clinica"
+                          aria-label="Fuera de rango"
+                          title={`Fuera de rango · referencia ${rangoTextoComposicion(campo)} ${campo.unidad}`}
+                        >
+                          ⚠
+                        </span>
+                      )}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        ) : (
+          <div className="mt-5 flex flex-col items-start justify-between gap-3 rounded-2xl border border-dashed border-linea bg-papel/60 p-5 sm:flex-row sm:items-center">
+            <div>
+              <p className="text-sm font-medium text-tinta/80">
+                Aún no tienes una medición de peso y composición corporal registrada.
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-tinta/60">
+                Cuando tu equipo médico registre una medición, verás aquí tu fecha, peso y grasa
+                corporal.
+              </p>
+            </div>
+            <Link
+              to="/paciente/composicion-corporal"
+              className="btn-secondary btn-sm shrink-0"
+            >
+              Composición corporal
+              <ChevronRight size={14} />
+            </Link>
+          </div>
+        )}
+      </section>
 
       <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
         <section className="card flex flex-col p-6 sm:p-8">
